@@ -25,7 +25,8 @@
             </div>
 
             <!-- Responsive grid layout for property cards-->
-            <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-2 row-cols-lg-3 justify-content-center">
+            <div id="properties-container" data-search="{{search}}" data-type="{{selectedType}}"
+                class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-2 row-cols-lg-3 justify-content-center">
 
                 <!-- Mustache loop starts here-->
                  {{#properties}}
@@ -67,55 +68,14 @@
                 <!-- Mustache loop ends here-->
                 
             </div>
-            <!--Pagination navigation-->
-            <nav aria-label = "Page navigation" class="mt-4">
-                <ul class="pagination justify-content-center">
-
-                    <!--Previous page button -->
-                    {{#hasPrevPage}}
-                    <li class="page-item">
-                        <a class="page-link" href="{{prevPageUrl}}" aria-label="Previous">
-                            <span aria-hidden="true">&laquo; Previous </span>
-                        </a>
-                    </li>
-                    {{/hasPrevPage}}
-                    {{^hasPrevPage}}
-                    <li class="page-item disabled">
-                        <span class="page-link">&laquo; Previous</span>
-                    </li>
-                    {{/hasPrevPage}}
-
-                    <!-- Page numbers loop-->
-                     {{#pages}}
-                        {{#isCurrent}}
-                        <li class="page-item active" aria-current="page">
-                            <span class="page-link">{{number}}</span>
-                        </li>
-                        {{/isCurrent}}
-                        {{^isCurrent}}
-                        <li class="page-item">
-                            <a class="page-link" href="{{url}}">{{number}}</a>
-                        </li>
-                        {{/isCurrent}}
-                    {{/pages}}
-
-                    <!-- Next page button-->
-                     {{#hasNextPage}}
-                     <li class="page-item">
-                        <a class="page-link" href="{{nextPageUrl}}" aria-label="Next">
-                            <span aria-hidden="true">Next &raquo;</span>
-                        </a>
-                     </li>
-                     {{/hasNextPage}}
-                     {{^hasNextPage}}
-                     <li class="page-item disabled">
-                        <span class="page-link">Next &raquo;</span>
-                    </li>
-                    {{/hasNextPage}}
-
-                </ul>
-            </nav>
-
+            
+            <!-- Infinite scroll loading spinner and sentinel -->
+            <div id="scroll-sentinel" class="text-center my-4" data-has-more="{{hasNextPage}}">
+                <div id="loading-spinner" class="spinner-border text-primary d-none" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+            
         </div>
     </section>
 
