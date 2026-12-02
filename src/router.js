@@ -3,7 +3,7 @@ import multer from 'multer';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { ObjectId } from 'mongodb';
-import { properties  } from './db.js';
+import { properties } from './db.js';
 
 const router = express.Router();
 
@@ -155,11 +155,11 @@ router.get('/', async (req, res) => {
 
         const totalProperties = await properties.countDocuments(filter);
         const totalPages = Math.max(1, Math.ceil(totalProperties / perPage));
-        const properties = await properties.find(filter)
+        const propertyList = await properties.find(filter)
             .skip((page - 1) * perPage)
             .limit(perPage)
             .toArray();
-        properties.forEach(p => p.isRented = p.status === 'Rented');
+        propertyList.forEach(p => p.isRented = p.status === 'Rented');
 
         // Page links keep the search and the category
         let query = '';
@@ -172,7 +172,7 @@ router.get('/', async (req, res) => {
         }
 
         res.render('index', {
-            properties,
+            properties: propertyList,
             pages,
             search,
             selectedType: category,
@@ -188,6 +188,44 @@ router.get('/', async (req, res) => {
     } catch (err) {
         console.error('Error retrieving properties:', err);
         renderError(res, 500, 'An error occurred while loading the properties.', '/', 'Try Again');
+    }
+});
+
+// JSON endpoint for AJAX infinite scroll pagination
+router.get('/api/properties', async (req, res) => {
+    try {
+        const perPage = 6;
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const search = req.query.search ? req.query.search.trim() : '';
+        const category = req.query.type ? req.query.type.trim() : '';
+
+        const filter = {};
+        if (search) {
+            filter.$or = [
+                { title: { $regex: search, $options: 'i' } },
+                { location: { $regex: search, $options: 'i' } }
+            ];
+        }
+        if (category) {
+            filter.category = category;
+        }
+
+        const totalProperties = await properties.countDocuments(filter);
+        const totalPages = Math.max(1, Math.ceil(totalProperties / perPage));
+        const propertyList = await properties.find(filter)
+            .skip((page - 1) * perPage)
+            .limit(perPage)
+            .toArray();
+        propertyList.forEach(p => p.isRented = p.status === 'Rented');
+
+        res.json({
+            properties: propertyList,
+            hasMore: page < totalPages,
+            nextPage: page + 1
+        });
+    } catch (err) {
+        console.error('Error retrieving properties via AJAX:', err);
+        res.status(500).json({ error: 'An error occurred while loading the properties.' });
     }
 });
 
