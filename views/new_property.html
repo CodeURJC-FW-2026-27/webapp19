@@ -84,15 +84,35 @@
                                     </div>
                                     <div class="mb-4">
                                         <label for="propertyImage" class="form-label">Property image</label>
-                                        <input type="file" class="form-control" id="propertyImage" name="image"
-                                            accept="image/*" aria-describedby="propertyImageHelp"
-                                            {{^isEdit}}required{{/isEdit}} />
-                                        {{#isEdit}}
-                                        <img src="/uploads/{{property.image}}" class="img-thumbnail mt-2"
-                                            alt="Current image for {{property.title}}" style="max-width: 200px;" />
-                                        {{/isEdit}}
-                                        <div id="propertyImageHelp" class="form-text">Select an image file for this
-                                            property.</div>
+
+                                        <!-- Visual Drag & Drop zone -->
+                                        <div id="imageDropZone"
+                                            class="drop-zone border border-2 border-secondary rounded-3 p-4 text-center bg-light"
+                                            role="button" tabindex="0" aria-describedby="propertyImageHelp">
+                                            <i class="bi bi-cloud-arrow-up fs-1 text-secondary d-block mb-2"></i>
+                                            <p class="mb-1 fw-semibold">Drag &amp; drop an image here, or click to select</p>
+                                            <p id="propertyImageHelp" class="form-text mb-0">Accepted formats: JPG, PNG, WEBP.</p>
+                                        </div>
+
+                                        <!-- Hidden native file input (keeps form multipart submission working) -->
+                                        <input type="file" class="form-control d-none" id="propertyImage" name="image"
+                                            accept="image/*" {{^isEdit}}required{{/isEdit}} />
+                                        <div class="invalid-feedback" id="propertyImageFeedback">Please select a valid image file.</div>
+
+                                        <!-- Image preview container + Remove button -->
+                                        <div id="imagePreviewContainer" class="mt-3 {{^isEdit}}d-none{{/isEdit}}">
+                                            <div class="position-relative d-inline-block">
+                                                <img id="imagePreview"
+                                                    src="{{#isEdit}}/uploads/{{property.image}}{{/isEdit}}"
+                                                    class="img-thumbnail property-preview-image"
+                                                    alt="Preview for {{property.title}}" />
+                                            </div>
+                                            <div class="mt-2">
+                                                <button type="button" id="removeImageBtn" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash me-1"></i>Remove image
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
                                         <button type="submit" class="btn btn-primary">{{submitText}}</button>
@@ -107,6 +127,7 @@
         </section>
     </main>
     {{> footer}}
+    <script src="/js/property_form.js"></script>
 </body>
 
 </html>

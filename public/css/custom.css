@@ -12,3 +12,23 @@
     aspect-ratio: 16 / 9;
     object-fit: cover;
 }
+
+
+/* Drag & drop zone for property image upload */
+.drop-zone {
+    border-style: dashed !important;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+    background-color: #e9ecef !important;
+    border-color: #0d6efd !important;
+}
+
+.property-preview-image {
+    max-width: 260px;
+    max-height: 180px;
+    object-fit: cover;
+}
