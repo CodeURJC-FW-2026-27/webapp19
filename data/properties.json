@@ -198,5 +198,180 @@
     "image": "property9.jpg",
     "description": "Exterior private room on Gran Vía with soundproof windows, Wi-Fi, and weekly cleaning included.",
     "reviews": []
+  },
+  {
+    "title": "C. Serrano 48, 4ºA",
+    "location": "Salamanca, Madrid",
+    "bedrooms": 3,
+    "area": 115,
+    "price": 1600,
+    "status": "Available",
+    "category": "Full House",
+    "image": "property10.jpg",
+    "description": "Renovated three-bedroom apartment on Serrano street with balcony, natural light, and air conditioning.",
+    "reviews": [
+      {
+        "author": "Beatriz Gómez",
+        "date": "2026-11-02",
+        "rating": 5,
+        "comment": "Amazing location and spotless interior. Everything looks brand new."
+      },
+      {
+        "author": "Alberto Mendoza",
+        "date": "2026-10-19",
+        "rating": 4,
+        "comment": "Very bright flat and quiet building, although parking nearby is expensive."
+      }
+    ]
+  },
+  {
+    "title": "Av. de América 24",
+    "location": "Prosperidad, Madrid",
+    "bedrooms": 2,
+    "area": 70,
+    "price": 920,
+    "status": "Available",
+    "category": "Shared Apartment",
+    "image": "property11.jpg",
+    "description": "Comfortable two-bedroom shared flat well connected to the airport and Avenida de América interchange.",
+    "reviews": [
+      {
+        "author": "Claudia Torres",
+        "date": "2026-09-28",
+        "rating": 5,
+        "comment": "Super convenient metro connections and very friendly flatmates."
+      }
+    ]
+  },
+  {
+    "title": "C. Velázquez 90, 1ºB",
+    "location": "Salamanca, Madrid",
+    "bedrooms": 4,
+    "area": 140,
+    "price": 1850,
+    "status": "Rented",
+    "category": "Full House",
+    "image": "property12.jpg",
+    "description": "Spacious four-bedroom family apartment with concierge service, central heating, and large living room.",
+    "reviews": [
+      {
+        "author": "Fernando Díaz",
+        "date": "2026-08-14",
+        "rating": 5,
+        "comment": "Huge living room and great concierge service. Ideal for families."
+      },
+      {
+        "author": "Natalia Romero",
+        "date": "2026-10-05",
+        "rating": 3,
+        "comment": "Very spacious, though the kitchen appliances could use an update."
+      }
+    ]
+  },
+  {
+    "title": "C. Fuencarral 112",
+    "location": "Malasaña, Madrid",
+    "bedrooms": 1,
+    "area": 45,
+    "price": 790,
+    "status": "Available",
+    "category": "Room",
+    "image": "property13.jpg",
+    "description": "Bright private room in Malasaña with private balcony, desk, and high-speed fiber internet.",
+    "reviews": [
+      {
+        "author": "Hugo Sánchez",
+        "date": "2026-11-10",
+        "rating": 4,
+        "comment": "Great neighborhood with lots of cafes. Internet speed is very reliable."
+      }
+    ]
+  },
+  {
+    "title": "C. Tulipán 8, 2ºD",
+    "location": "Móstoles, Madrid",
+    "bedrooms": 3,
+    "area": 92,
+    "price": 620,
+    "status": "Available",
+    "category": "Full House",
+    "image": "property14.jpg",
+    "description": "Quiet three-bedroom apartment five minutes walking from URJC Móstoles campus and Cercanías station.",
+    "reviews": [
+      {
+        "author": "Paula Vázquez",
+        "date": "2026-09-12",
+        "rating": 5,
+        "comment": "Unbeatable distance to the university campus and very affordable rent."
+      },
+      {
+        "author": "Marcos Gil",
+        "date": "2026-07-30",
+        "rating": 2,
+        "comment": "Good location for students, but the furniture in the living room is quite old."
+      }
+    ]
+  },
+  {
+    "title": "Av. de los Andes 18",
+    "location": "Hortaleza, Madrid",
+    "bedrooms": 2,
+    "area": 82,
+    "price": 880,
+    "status": "Available",
+    "category": "Shared Apartment",
+    "image": "property15.jpg",
+    "description": "Modern shared apartment in a gated residential complex with swimming pool and green areas.",
+    "reviews": []
+  },
+  {
+    "title": "C. Mayor 54, 5ºC",
+    "location": "Alcorcón, Madrid",
+    "bedrooms": 3,
+    "area": 98,
+    "price": 690,
+    "status": "Available",
+    "category": "Full House",
+    "image": "property16.jpg",
+    "description": "Top-floor three-bedroom flat in central Alcorcón with unobstructed views and recently updated kitchen.",
+    "reviews": [
+      {
+        "author": "Cristina Blanco",
+        "date": "2026-10-22",
+        "rating": 4,
+        "comment": "Lots of natural light on the top floor and a very modern kitchen."
+      }
+    ]
+  },
+  {
+    "title": "C. Isaac Peral 14",
+    "location": "Moncloa, Madrid",
+    "bedrooms": 2,
+    "area": 68,
+    "price": 950,
+    "status": "Rented",
+    "category": "Shared Apartment",
+    "image": "property17.jpg",
+    "description": "Student-friendly two-bedroom apartment next to Complutense and UPM faculties with study area.",
+    "reviews": [
+      {
+        "author": "Diego Alonso",
+        "date": "2026-09-05",
+        "rating": 5,
+        "comment": "Right next to the faculties and the metro station. Couldn't ask for more."
+      }
+    ]
+  },
+  {
+    "title": "Plaza de España 9",
+    "location": "Centro, Madrid",
+    "bedrooms": 1,
+    "area": 42,
+    "price": 840,
+    "status": "Available",
+    "category": "Room",
+    "image": "property18.jpg",
+    "description": "Exterior room overlooking Plaza de España with double-glazed windows, heating, and shared terrace.",
+    "reviews": []
   }
 ]

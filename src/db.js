@@ -25,15 +25,15 @@ export async function connectDB() {
         const count = await properties.countDocuments();
         if (count === 0) {
             const rawData = fs.readFileSync('data/properties.json', 'utf8');
-            const properties = JSON.parse(rawData);
+            const initialProperties = JSON.parse(rawData);
 
-            for (const prop of properties) {
+            for (const prop of initialProperties) {
                 for (const review of prop.reviews) {
                     review._id = new ObjectId();
                 }
             }
 
-            await properties.insertMany(properties);
+            await properties.insertMany(initialProperties);
             console.log('Initial properties and sample reviews inserted into MongoDB');
         }
     } catch (err) {
