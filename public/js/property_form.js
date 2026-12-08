@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+
         if (!file.type.startsWith('image/')) {
             fileInput.value = '';
             fileInput.classList.add('is-invalid');
@@ -51,5 +52,31 @@ document.addEventListener('DOMContentLoaded', () => {
     fileInput.addEventListener('change', () => {
         const selectedFile = fileInput.files[0];
         previewSelectedImage(selectedFile);
+    });
+
+
+    //Highlight dorp zone when dragging a file over it
+    dropZone.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+
+    //Remove highlight when dragging leaves the drop zone
+    dropZone.addEventListener('dragleave', () =>{
+        dropZone.classList.remove('drag-over');
+    });
+
+    //Handle file dropped onto the drop zone
+    dropZone.addEventListener('drop', (event) =>{
+        event.preventDefault();
+        dropZone.classList.remove('drag-over');
+
+        const droppedFiles = event.dataTransfer.files;
+        if(droppedFiles && droppedFiles.length >0){
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(droppedFiles[0]);
+            fileInput.files = dataTransfer.files;
+            previewSelectedImage(droppedFiles[0]);
+        }
     });
 });
