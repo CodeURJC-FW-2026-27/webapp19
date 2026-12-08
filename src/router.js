@@ -332,13 +332,18 @@ router.post('/property/:id/edit', upload.single('image'), async (req, res) => {
         }
 
         const newData = getPropertyData(req.body);
+        const shouldRemoveImage = req.body.removeImage === 'true';
+
         if (req.file) {
             newData.image = req.file.filename;
+        }else if(shouldRemoveImage){
+            newData.image = '';
         }
+
         await properties.updateOne({ _id: property._id }, { $set: newData });
 
-        // The old image is not needed anymore
-        if (req.file) {
+        // Delete the old image from uploads / if replaced or removed
+        if ((req.file || shouldRemoveImage) && property.image) {
             await deleteImage(property.image);
         }
 
