@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileInput = document.getElementById('propertyImage');
     const previewContainer = document.getElementById('imagePreviewContainer');
     const previewImage = document.getElementById('imagePreview');
+    const removeImageBtn = document.getElementById('removeImageBtn');
+    const removeImageFlag = document.getElementById('removeImageFlag');
     const feedback = document.getElementById('propertyImageFeedback');
 
     if (!dropZone || !fileInput || !previewContainer || !previewImage) {
@@ -79,4 +81,16 @@ document.addEventListener('DOMContentLoaded', () => {
             previewSelectedImage(droppedFiles[0]);
         }
     });
+
+    //Remove selected or existing image preview when clicking Remove button
+    if(removeImageBtn) {
+        removeImageBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            previewImage.src = '';
+            previewContainer.classList.add('d-none');
+            if(removeImageFlag){
+                removeImageFlag.value = 'true';
+            }
+        });
+    }
 });

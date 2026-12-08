@@ -97,6 +97,7 @@
                                         <!-- Hidden native file input (keeps form multipart submission working) -->
                                         <input type="file" class="form-control d-none" id="propertyImage" name="image"
                                             accept="image/*" {{^isEdit}}required{{/isEdit}} />
+                                        <input type="hidden" id="removeImageFlag" name="removeImage" value="false">
                                         <div class="invalid-feedback" id="propertyImageFeedback">Please select a valid image file.</div>
 
                                         <!-- Image preview container + Remove button -->
