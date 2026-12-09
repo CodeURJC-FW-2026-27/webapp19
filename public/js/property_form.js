@@ -7,8 +7,84 @@ document.addEventListener('DOMContentLoaded', () => {
     const removeImageFlag = document.getElementById('removeImageFlag');
     const feedback = document.getElementById('propertyImageFeedback');
 
+    const propertyForm = document.getElementById('propertyForm');
+    const titleInput = document.getElementById('propertyTitle');
+    const categorySelect = document.getElementById('propertyCategory');
+    const statusSelect = document.getElementById('propertyStatus');
+    const priceInput = document.getElementById('propertyPrice');
+    const locationInput = document.getElementById('propertyLocation');
+    const descriptionInput = document.getElementById('propertyDescription');
+    const bedroomsInput = document.getElementById('propertyBedrooms');
+    const areaInput = document.getElementById('propertyArea');
+    
     if (!dropZone || !fileInput || !previewContainer || !previewImage) {
         return;
+    }
+
+    function setFieldValidity(element, isValid) {
+        if (!element) {
+            return true;
+        }
+        element.classList.toggle('is-valid', isValid);
+        element.classList.toggle('is-invalid', !isValid);
+        return isValid;
+    }
+
+    function validateTitle() {
+        const value = titleInput.value.trim();
+        const startsUppercase = /^[A-ZÁÉÍÓÚÜÑ]/.test(value);
+        return setFieldValidity(titleInput, value.length > 0 && startsUppercase);
+    }
+
+    function validateCategory() {
+        return setFieldValidity(categorySelect, categorySelect.value.trim() !== '');
+    }
+
+    function validateStatus() {
+        return setFieldValidity(statusSelect, statusSelect.value.trim() !== '');
+    }
+
+    function validatePrice() {
+        const value = Number(priceInput.value);
+        const isValid = priceInput.value.trim() !== '' && !Number.isNaN(value) && value >= 1 && value <= 50000;
+        return setFieldValidity(priceInput, isValid);
+    }
+
+    function validateLocation() {
+        return setFieldValidity(locationInput, locationInput.value.trim().length > 0);
+    }
+
+    function validateDescription() {
+        const length = descriptionInput.value.trim().length;
+        return setFieldValidity(descriptionInput, length >= 20 && length <= 1000);
+    }
+
+    function validateBedrooms() {
+        const raw = bedroomsInput.value.trim();
+        const value = Number(raw);
+        const isValid = raw !== '' && Number.isInteger(value) && value >= 0 && value <= 20;
+        return setFieldValidity(bedroomsInput, isValid);
+    }
+
+    function validateArea() {
+        const value = Number(areaInput.value);
+        const isValid = areaInput.value.trim() !== '' && !Number.isNaN(value) && value >= 1 && value <= 5000;
+        return setFieldValidity(areaInput, isValid);
+    }
+
+    function validateImage() {
+        const hasNewFile = fileInput.files && fileInput.files.length > 0;
+        const isRequiredOnCreate = fileInput.hasAttribute('required');
+        const wasExistingRemoved = removeImageFlag && removeImageFlag.value === 'true';
+        const isValid = hasNewFile || (!isRequiredOnCreate && !wasExistingRemoved);
+
+        if (!isValid && feedback) {
+            feedback.textContent = 'Please upload a property image.';
+        }
+        dropZone.classList.toggle('border-danger', !isValid);
+        dropZone.classList.toggle('border-secondary', isValid);
+
+        return setFieldValidity(fileInput, isValid);
     }
 
     // Open the native file explorer when clicking on the drop zone
