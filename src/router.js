@@ -232,6 +232,30 @@ router.get('/api/properties', async (req, res) => {
 // ============================================================================
 // PROPERTIES (create, detail, edit and delete)
 // ============================================================================
+//Check wether a property title is already in use (AJAX validation)
+router.get('/api/properties/check-title', async (req, res) => {
+    try {
+        const title = (req.query.title || '').trim();
+        const excludeId = (req.query.excludeId || '').trim();
+
+        if (!title) {
+            return res.json({ available: false });
+        }
+
+        const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const query = { title: { $regex: `^${escapedTitle}$`, $options: 'i' } };
+
+        if (excludeId && ObjectId.isValid(excludeId)) {
+            query._id = { $ne: new ObjectId(excludeId) };
+        }
+
+        const existing = await properties.findOne(query);
+        res.json({ available: !existing });
+    } catch (err) {
+        console.error('Error checking property title availability:', err);
+        res.status(500).json({ available: false });
+    }
+});
 
 router.get('/new_property', (req, res) => {
     res.render('new_property', {
