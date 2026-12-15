@@ -75,8 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function validateImage() {
         const hasNewFile = fileInput.files && fileInput.files.length > 0;
         const isRequiredOnCreate = fileInput.hasAttribute('required');
-        const wasExistingRemoved = removeImageFlag && removeImageFlag.value === 'true';
-        const isValid = hasNewFile || (!isRequiredOnCreate && !wasExistingRemoved);
+        const isValid = hasNewFile || !isRequiredOnCreate;
 
         if (!isValid && feedback) {
             feedback.textContent = 'Please upload a property image.';
@@ -117,6 +116,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         fileInput.classList.remove('is-invalid');
+
+        // A new valid file replaces any previous removal
+        if (removeImageFlag) {
+            removeImageFlag.value = 'false';
+        }
 
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -167,6 +171,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if(removeImageFlag){
                 removeImageFlag.value = 'true';
             }
+            // Clear any previous invalid state
+            fileInput.classList.remove('is-invalid');
+            dropZone.classList.remove('border-danger');
+            dropZone.classList.add('border-secondary');
         });
     }
 });
