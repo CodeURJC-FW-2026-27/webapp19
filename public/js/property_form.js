@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const propertyForm = document.getElementById('propertyForm');
     const titleInput = document.getElementById('propertyTitle');
     const titleFeedback = document.getElementById('propertyTitleFeedback');
+    let titleCheckTimer = null;
+    let isTitleUnique = true;
     const categorySelect = document.getElementById('propertyCategory');
     const statusSelect = document.getElementById('propertyStatus');
     const priceInput = document.getElementById('propertyPrice');
@@ -45,7 +47,36 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             return setFieldValidity(titleInput, false);
         }
+        if (!isTitleUnique){
+            if(titleFeedback) {
+                titleFeedback.textContent = 'A property with this address already exists. ';
+            }
+            return setFieldValidity(titleInput, false);
+        }
         return setFieldValidity(titleInput, true);
+    }
+
+    async function checkTitleAvailability() {
+        const value = titleInput.value.trim();
+        if (!value || !/^[A-ZÁÉÍÓÚÜÑ]/.test(value)) {
+            isTitleUnique = true;
+            validateTitleFormat();
+            return;
+        }
+
+        const excludeId = titleInput.dataset.propertyId || '';
+        const params = new URLSearchParams({ title: value, excludeId });
+
+        try {
+            const response = await fetch(`/api/properties/check-title?${params.toString()}`);
+            const data = await response.json();
+            if (titleInput.value.trim() === value) {
+                isTitleUnique = Boolean(data.available);
+                validateTitleFormat();
+            }
+        } catch (err) {
+            console.error('Error checking property title:', err);
+        }
     }
 
     function validateCategory() {
@@ -129,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             return;
         }
-        
+
         fileInput.classList.remove('is-invalid');
         dropZone.classList.remove('border-danger');
         dropZone.classList.add('border-secondary');
@@ -192,7 +223,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     // Real-time Bootstrap field validation
-    if (titleInput) titleInput.addEventListener('input', validateTitleFormat);
+    if (titleInput) {
+        titleInput.addEventListener('input', () => {
+            isTitleUnique = true;
+            validateTitleFormat();
+            clearTimeout(titleCheckTimer);
+            titleCheckTimer = setTimeout(checkTitleAvailability, 250);
+        });
+    }
     if (categorySelect) categorySelect.addEventListener('change', validateCategory);
     if (statusSelect) statusSelect.addEventListener('change', validateStatus);
     if (priceInput) priceInput.addEventListener('input', validatePrice);
