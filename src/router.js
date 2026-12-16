@@ -140,31 +140,45 @@ function validateReview(body, property, reviewId) {
 // MAIN PAGE (listing, pagination, search and category filter)
 // ============================================================================
 
+// Shared query helper for the main page and the AJAX properties endpoint
+async function getPropertiesPage(queryParams) {
+    const perPage = 6;
+    const page = Math.max(1, parseInt(queryParams.page) || 1);
+    const search = queryParams.search ? queryParams.search.trim() : '';
+    const category = queryParams.type ? queryParams.type.trim() : '';
+
+    const filter = {};
+    if (search) {
+        filter.$or = [
+            { title: { $regex: search, $options: 'i' } },
+            { location: { $regex: search, $options: 'i' } }
+        ];
+    }
+    if (category) {
+        filter.category = category;
+    }
+
+    const totalProperties = await properties.countDocuments(filter);
+    const totalPages = Math.max(1, Math.ceil(totalProperties / perPage));
+    const propertyList = await properties.find(filter)
+        .skip((page - 1) * perPage)
+        .limit(perPage)
+        .toArray();
+    propertyList.forEach(p => p.isRented = p.status === 'Rented');
+
+    return {
+        propertyList,
+        page,
+        totalPages,
+        search,
+        category,
+        hasNextPage: page < totalPages
+    };
+}
+
 router.get('/', async (req, res) => {
     try {
-        const perPage = 6;
-        const page = Math.max(1, parseInt(req.query.page) || 1);
-        const search = req.query.search ? req.query.search.trim() : '';
-        const category = req.query.type ? req.query.type.trim() : '';
-
-        const filter = {};
-        if (search) {
-            filter.$or = [
-                { title: { $regex: search, $options: 'i' } },
-                { location: { $regex: search, $options: 'i' } }
-            ];
-        }
-        if (category) {
-            filter.category = category;
-        }
-
-        const totalProperties = await properties.countDocuments(filter);
-        const totalPages = Math.max(1, Math.ceil(totalProperties / perPage));
-        const propertyList = await properties.find(filter)
-            .skip((page - 1) * perPage)
-            .limit(perPage)
-            .toArray();
-        propertyList.forEach(p => p.isRented = p.status === 'Rented');
+        const { propertyList, page, totalPages, search, category, hasNextPage } = await getPropertiesPage(req.query);
 
         // Page links keep the search and the category
         let query = '';
@@ -187,7 +201,7 @@ router.get('/', async (req, res) => {
             isRoom: category === 'Room',
             hasPrevPage: page > 1,
             prevPageUrl: `/?page=${page - 1}${query}`,
-            hasNextPage: page < totalPages,
+            hasNextPage,
             nextPageUrl: `/?page=${page + 1}${query}`
         });
     } catch (err) {
@@ -199,33 +213,11 @@ router.get('/', async (req, res) => {
 // JSON endpoint for AJAX infinite scroll pagination
 router.get('/api/properties', async (req, res) => {
     try {
-        const perPage = 6;
-        const page = Math.max(1, parseInt(req.query.page) || 1);
-        const search = req.query.search ? req.query.search.trim() : '';
-        const category = req.query.type ? req.query.type.trim() : '';
-
-        const filter = {};
-        if (search) {
-            filter.$or = [
-                { title: { $regex: search, $options: 'i' } },
-                { location: { $regex: search, $options: 'i' } }
-            ];
-        }
-        if (category) {
-            filter.category = category;
-        }
-
-        const totalProperties = await properties.countDocuments(filter);
-        const totalPages = Math.max(1, Math.ceil(totalProperties / perPage));
-        const propertyList = await properties.find(filter)
-            .skip((page - 1) * perPage)
-            .limit(perPage)
-            .toArray();
-        propertyList.forEach(p => p.isRented = p.status === 'Rented');
+        const { propertyList, page, hasNextPage } = await getPropertiesPage(req.query);
 
         res.json({
             properties: propertyList,
-            hasMore: page < totalPages,
+            hasMore: hasNextPage,
             nextPage: page + 1
         });
     } catch (err) {
