@@ -30,7 +30,10 @@ function findReview(property, reviewId) {
     return property.reviews.find(review => review._id.toString() === reviewId);
 }
 
-function deleteImage(filename) {
+async function deleteImage(filename) {
+    if (!filename) {
+        return;
+    }
     return fs.rm(path.join('uploads', path.basename(filename)), { force: true });
 }
 
