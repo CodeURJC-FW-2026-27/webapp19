@@ -53,7 +53,9 @@ function getPropertyData(body) {
 async function validateProperty(body, file, property) {
     const { title, location, bedrooms, area, price, status, category, description } = body;
 
-    if (!title || !location || !bedrooms || !area || !price || !status || !category || !description) {
+    if (!title || !location || bedrooms === undefined || bedrooms === '' || 
+        area === undefined || area ==='' || price === undefined|| price === '' || 
+        !status || !category || !description) {
         return 'All property fields are required.';
     }
     if (!title.trim() || !location.trim() || !description.trim()) {
@@ -324,6 +326,7 @@ router.get('/property/:id/edit', async (req, res) => {
         // The same form as new_property is used, with the current data
         res.render('new_property', {
             isEdit: true,
+            hasImage: Boolean(property.image),
             formAction: `/property/${property._id}/edit`,
             pageTitle: 'Edit Property',
             submitText: 'Save Changes',
