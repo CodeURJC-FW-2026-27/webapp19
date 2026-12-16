@@ -14,11 +14,22 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
+// True when the client (fetch) asks for JSON instead of an HTML page
+function wantsJson(req) {
+    return req.accepts(['html', 'json']) === 'json';
+}
+
 function renderError(res, status, message, backUrl, backText) {
+    if (wantsJson(res.req)) {
+        return res.status(status).json({ error: message });
+    }
     res.status(status).render('error', { errorMessage: message, backUrl, backText });
 }
 
 function renderConfirmation(res, title, message, backUrl, backText) {
+    if (wantsJson(res.req)) {
+        return res.json({ title, message, redirectUrl: backUrl });
+    }
     res.render('confirmation', { title, message, backUrl, backText });
 }
 
