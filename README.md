@@ -294,3 +294,35 @@ During this phase I was responsible of setting up the common headers and footers
 * [views/header.html](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/views/header.html): Created the header from other pages headers
 * [views/index.html](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/views/index.html): Fixed the broken links
 * [views/new_property.html](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/new_property.html): Fixed the broken arguments that made it so validation failed
+
+## PRACTICE 3
+**Demo video:**
+
+### Execution Instructions
+
+### File Descriptions
+
+### Member participation in practice 3
+
+#### Participation of Paula Sánchez Garduño
+
+**Description of tasks performed:**
+
+- During Practice 3, I implemented the infinite scroll pagination on the home page and the client-side interactivity and validation for the property creation and editing form. First, I expanded the initial dataset in `db.js` to 18 properties with unique images and reviews so that at least three full pages can be loaded dynamically, and configured `nodemon` with a `watch` script in `package.json`. On the home page, I created the `/api/properties` JSON endpoint in `router.js`, added the scroll sentinel and loading spinner to `index.html`, and implemented the infinite scroll logic in `public/js/main.js` using `fetch` and `IntersectionObserver` while preserving active search and category filters. Finally, in `views/new_property.html`, `src/router.js`, and `public/js/property_form.js`, I built the drag-and-drop image upload zone with instant preview and image removal (including deleting the removed image file on the server when editing), integrated real-time Bootstrap client-side validation (`is-valid` / `is-invalid`) without native browser alerts, and added asynchronous AJAX verification via `/api/properties/check-title` to detect duplicate property titles before submitting.
+
+**The 5 most significant commits:**
+
+- [Implement infinite scroll client logic in main.js](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/26e57cdbbcc42f52b4c1fb2c2c4d85690e5cfd2b): Implemented the client-side infinite scroll logic with `fetch`, `IntersectionObserver`, dynamic Bootstrap card rendering, and loading spinner control while preserving search and category filters.
+- [Expand initial dataset to 18 properties with unique images and reviews](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/606f8cf819d7e5365d6c02b99559dd01dacbc45f): Expanded the initial database seed to 18 properties with unique images and reviews to support three complete pages of dynamic loading.
+- [Add drag and drop image handling to property_form.js](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/fa106048b76dfd76db3586f06e4a6d0a7f6ca251): Implemented drag-and-drop file handling alongside instant image preview in the property creation and editing form.
+- [Delete property image from server when removed in edit form](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/5a32210bde75858d8c915458be3a05c7f36ddaab): Connected the remove-image flag in the edit form with backend cleanup so deleted images are also removed from the server's `uploads/` directory.
+- [Add real-time AJAX check for duplicate property title](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/a7fb813609299885e6db2abf7dd4e2396a4198cc): Added debounced `fetch` validation against `/api/properties/check-title` and real-time Bootstrap visual feedback to prevent duplicate property titles before submission.
+
+**The 5 files I have contributed to the most:**
+
+- [`public/js/property_form.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/property_form.js): Implemented drag-and-drop image uploads, instant image preview, image removal handling, real-time Bootstrap form validation, and asynchronous AJAX duplicate-title checking.
+- [`src/router.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/src/router.js): Added the `/api/properties` pagination JSON endpoint, the `/api/properties/check-title` uniqueness endpoint, and server-side image deletion when an image is removed during property editing.
+- [`views/new_property.html`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/views/new_property.html): Added the drag-and-drop upload area, image preview container, remove button, `novalidate` attribute, Bootstrap `invalid-feedback` messages, and property ID data attributes.
+- [`public/js/main.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/main.js): Implemented the client-side infinite scroll logic to fetch and render new property cards dynamically as the user scrolls down.
+- [`src/db.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/src/db.js): Expanded the initial seed data to 18 sample properties with unique images and reviews to test multi-page infinite scrolling.
+
