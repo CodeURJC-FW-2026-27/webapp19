@@ -43,9 +43,9 @@ document.addEventListener('DOMContentLoaded', () => {
         spinner.classList.remove('d-none');
 
         try {
-            page++;
+            const nextPage = page + 1;
             const params = new URLSearchParams({
-                page,
+                page: nextPage,
                 search: container.dataset.search || '',
                 type: container.dataset.type || ''
             });
@@ -53,11 +53,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch(`/api/properties?${params}`);
             const data = await response.json();
 
+            if (!response.ok) {
+                throw new Error(data.error || 'Error loading properties.');
+            }
+
             // Insert new cards at the end of the grid without reloading
             data.properties.forEach((property) => {
                 container.insertAdjacentHTML('beforeend', renderPropertyCard(property));
             });
 
+            page = nextPage;
             hasMore = data.hasMore;
         } catch (err) {
             console.error('Error loading properties:', err);
