@@ -169,7 +169,6 @@ async function getPropertiesPage(queryParams) {
     return {
         propertyList,
         page,
-        totalPages,
         search,
         category,
         hasNextPage: page < totalPages
@@ -178,31 +177,17 @@ async function getPropertiesPage(queryParams) {
 
 router.get('/', async (req, res) => {
     try {
-        const { propertyList, page, totalPages, search, category, hasNextPage } = await getPropertiesPage(req.query);
-
-        // Page links keep the search and the category
-        let query = '';
-        if (search) query += `&search=${encodeURIComponent(search)}`;
-        if (category) query += `&type=${encodeURIComponent(category)}`;
-
-        const pages = [];
-        for (let i = 1; i <= totalPages; i++) {
-            pages.push({ number: i, isCurrent: i === page, url: `/?page=${i}${query}` });
-        }
+        const { propertyList, search, category, hasNextPage } = await getPropertiesPage(req.query);
 
         res.render('index', {
             properties: propertyList,
-            pages,
             search,
             selectedType: category,
             isAllTypes: !category,
             isSharedApartment: category === 'Shared Apartment',
             isFullHouse: category === 'Full House',
             isRoom: category === 'Room',
-            hasPrevPage: page > 1,
-            prevPageUrl: `/?page=${page - 1}${query}`,
-            hasNextPage,
-            nextPageUrl: `/?page=${page + 1}${query}`
+            hasNextPage
         });
     } catch (err) {
         console.error('Error retrieving properties:', err);
