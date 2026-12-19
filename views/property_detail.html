@@ -28,7 +28,9 @@
                     {{/image}}
                 </div>
                 <div class="col-md-6">
-                    <div class="badge {{#isRented}}bg-danger{{/isRented}}{{^isRented}}bg-success{{/isRented}} text-white mb-2">Status: {{status}}</div>
+                    <div
+                        class="badge {{#isRented}}bg-danger{{/isRented}}{{^isRented}}bg-success{{/isRented}} text-white mb-2">
+                        Status: {{status}}</div>
 
                     <h1 class="display-5 fw-bolder">{{title}}</h1>
                     <div class="fs-5 mb-3">
@@ -57,7 +59,7 @@
             <!-- SECONDARY ENTITY: REVIEWS / COMMENTS -->
             <div class="row">
                 <div class="col-lg-8 mx-auto">
-                    <h3 class="mb-4">Reviews & Comments</h3>
+                    <h3 id="reviewSection" class="mb-4">Reviews & Comments</h3>
 
                     <!-- List of secondary entity items -->
                     {{#property.reviews}}
@@ -86,7 +88,7 @@
                     </div>
                     {{/property.reviews}}
                     {{^property.reviews}}
-                    <p class="text-muted">No reviews yet. Be the first to leave one!</p>
+                    <p class="text-muted" id="noReviews">No reviews yet. Be the first to leave one!</p>
                     {{/property.reviews}}
 
                     <!-- Form to create a new secondary entity item -->
@@ -131,6 +133,8 @@
     </section>
 
     {{> footer}}
+
+    <script src="/js/property_detail.js"></script>
 
 </body>
 

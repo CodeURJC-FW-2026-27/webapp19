@@ -391,32 +391,31 @@ router.post('/property/:id/review', async (req, res) => {
     try {
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
+            return res.status(404).json({ success: false, message: 'Property not found.' });
         }
 
         const errorMsg = validateReview(req.body, property, null);
         if (errorMsg) {
-            return renderError(res, 400, errorMsg, `/property/${property._id}`, 'Back to Property');
+            return res.status(400).json({ success: false, message: errorMsg });
         }
 
-        await properties.updateOne({ _id: property._id }, {
-            $push: {
-                reviews: {
-                    _id: new ObjectId(),
-                    author: req.body.author.trim(),
-                    date: req.body.date,
-                    rating: Number(req.body.rating),
-                    comment: req.body.comment.trim()
-                }
-            }
-        });
+        const review = {
+            _id: new ObjectId(),
+            author: req.body.author.trim(),
+            date: req.body.date,
+            rating: Number(req.body.rating),
+            comment: req.body.comment.trim()
+        };
+        await properties.updateOne({ _id: property._id }, { $push: { reviews: review } });
 
-        renderConfirmation(res, 'Review Submitted', 'Your review has been added successfully.',
-            `/property/${property._id}`, 'Back to Property Details');
+        res.status(201).json({
+            success: true,
+            message: 'Your review has been added successfully.',
+            review
+        });
     } catch (err) {
         console.error('Error saving review:', err);
-        renderError(res, 500, 'An unexpected error occurred while saving your review.',
-            `/property/${req.params.id}`, 'Back to Property');
+        res.status(500).json({ success: false, message: 'An unexpected error occurred while saving your review.' });
     }
 });
 

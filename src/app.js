@@ -15,6 +15,7 @@ app.engine('html', mustacheExpress(), '.html');
 app.set('views', './views');
 
 app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 app.use('/', router);
 
 await connectDB();
