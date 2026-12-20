@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || 'Error loading properties.');
+                throw new Error(data.error || 'An error occurred while loading more properties.');
             }
 
             // Insert new cards at the end of the grid without reloading
@@ -66,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hasMore = data.hasMore;
         } catch (err) {
             console.error('Error loading properties:', err);
+            showErrorModal(err.message || 'An error occurred while loading more properties.');
         } finally {
             isLoading = false;
             spinner.classList.add('d-none');
