@@ -82,10 +82,8 @@ async function createReview(event) {
                             <div class="d-flex flex-nowrap">
                                 <button type="button" class="btn btn-sm btn-outline-secondary"
                                     onclick="beginEditReview(event)">Edit</button>
-                                <form action="/property/${propertyId}/review/${result.review._id}/delete" method="POST"
-                                    class="d-inline">
-                                    <button class="btn btn-sm btn-outline-danger ms-1" type="submit">Delete</button>
-                                </form>
+                                <button type="button" class="btn btn-sm btn-outline-danger ms-1"
+                                    onclick="deleteReview(event)">Delete</button>
                             </div>
                         </div>
           `;
@@ -154,16 +152,27 @@ function beginEditReview(event) {
         </div>
         <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
             <button type="submit" class="btn btn-sm btn-primary">Save</button>
-            <button type="button" class="btn btn-sm btn-outline-dark">Cancel</button>
+            <button type="reset" class="btn btn-sm btn-outline-dark">Cancel</button>
         </div>
     `;
     form.elements.author.value = author;
     form.elements.date.value = date;
     form.elements.comment.value = comment;
     form.addEventListener("submit", saveEditReview);
+    form.addEventListener("reset", cancelEditReview);
 
     body.classList.add("d-none");
     body.insertAdjacentElement("afterend", form);
+}
+
+// Descarta la edición: elimina el formulario y vuelve a mostrar la reseña sin cambios
+function cancelEditReview(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const reviewId = form.elements.reviewId.value;
+    const body = document.getElementById(reviewId).querySelector(".card-body.d-none");
+    form.remove();
+    body.classList.remove("d-none");
 }
 
 // Envía la edición al servidor y, si va bien, vuelve a mostrar la tarjeta con los datos nuevos
@@ -221,7 +230,30 @@ async function saveEditReview(event) {
     return false;
 }
 
+async function deleteReview(event) {
+    event.preventDefault();
 
+    const card = event.currentTarget.closest(".card");
+    const reviewId = card.id;
+    const propertyId = reviewForm.getAttribute("action").split("/")[2];
+    try {
+        const response = await fetch(`/property/${propertyId}/review/${reviewId}/delete`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            showErrorDialog(result.message || "Error al eliminar la reseña.");
+            return false;
+        }
+        card.remove();
+    } catch (error) {
+        console.error("Error al eliminar la reseña:", error);
+        showErrorDialog("No se pudo procesar su solicitud: " + error.message);
+    }
+}
 const reviewForm = document.querySelector('form[action$="/review"]');
 reviewForm.noValidate = true;
 reviewForm.addEventListener("submit", createReview);
+

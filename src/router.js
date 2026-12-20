@@ -475,7 +475,7 @@ router.post('/property/:id/review/:reviewId/edit', async (req, res) => {
 
         res.status(201).json({
             success: true,
-            message: 'Your review has been added successfully',
+            message: 'Your review has been edited successfully',
             review
         });
     } catch (err) {
@@ -488,22 +488,24 @@ router.post('/property/:id/review/:reviewId/delete', async (req, res) => {
     try {
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
+            return res.status(404).json({ success: false, message: 'Property not found' })
         }
 
         const review = findReview(property, req.params.reviewId);
         if (!review) {
-            return renderError(res, 404, 'Review not found.', `/property/${property._id}`, 'Back to Property');
+            return res.status(404).json({ success: false, message: 'Review not found' })
         }
 
         await properties.updateOne({ _id: property._id }, { $pull: { reviews: { _id: review._id } } });
 
-        renderConfirmation(res, 'Review Deleted', 'The review has been deleted successfully.',
-            `/property/${property._id}`, 'Back to Property Details');
+        res.status(201).json({
+            success: true,
+            message: 'Your review has been deleted successfully',
+            review
+        });
     } catch (err) {
         console.error('Error deleting review:', err);
-        renderError(res, 500, 'An error occurred while deleting the review.',
-            `/property/${req.params.id}`, 'Back to Property');
+        res.status(500).json({ success: false, message: 'An unexpected error occurred while trying to delete your review' });
     }
 });
 
