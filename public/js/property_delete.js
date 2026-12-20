@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
     const confirmBtn = document.getElementById('confirmDeletePropertyBtn');
-    const spinner = document.getElementById('deletePropertySpinner');
     const modalElement = document.getElementById('deletePropertyModal');
 
     if (!confirmBtn || !modalElement) {
@@ -13,10 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        confirmBtn.disabled = true;
-        if (spinner) {
-            spinner.classList.remove('d-none');
-        }
+        toggleButtonSpinner(confirmBtn, true);
 
         try {
             const response = await fetch(`/property/${propertyId}/delete`, {
@@ -38,10 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }, { once: true });
             confirmModal.hide();
         } finally {
-            confirmBtn.disabled = false;
-            if (spinner) {
-                spinner.classList.add('d-none');
-            }
+            toggleButtonSpinner(confirmBtn, false);
         }
     });
 });

@@ -326,3 +326,25 @@ During this phase I was responsible of setting up the common headers and footers
 - [`public/js/main.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/main.js): Implemented the client-side infinite scroll logic to fetch and render new property cards dynamically as the user scrolls down.
 - [`src/db.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/src/db.js): Expanded the initial seed data to 18 sample properties with unique images and reviews to test multi-page infinite scrolling.
 
+#### Participation of Diego Rodríguez Salinas
+
+**Description of tasks performed:**
+
+- During Practice 3, I focused on AJAX property deletion, infinite scroll error handling, backend query deduplication, and code cleanup. In `src/router.js`, I fixed `deleteImage` so deleting properties without an image does not fail, unified the duplicated listing query shared by `/` and `/api/properties` into a single `getPropertiesPage` helper, removed unused legacy pagination variables, and updated `POST /property/:id/delete` to validate IDs and return JSON responses. On the client side, I removed the Spanish debug log from `public/js/app.js`, introduced the shared Bootstrap error modal and `showErrorModal` helper, and updated script loading order in `views/footer.html` and `views/index.html`. I then fixed infinite scroll in `public/js/main.js` so failed loads show the error modal without skipping pages, and implemented property deletion in `views/property_detail.html` and `public/js/property_delete.js` using a Bootstrap confirmation modal, the shared `toggleButtonSpinner` helper, AJAX `fetch`, error modal feedback, and redirection to the home page.
+
+**The 5 most significant commits:**
+
+- [Unify property listing query between / and /api/properties](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/e753da5247a8a7e4408093471aad1fbafbf15525): Extracted the shared `getPropertiesPage` helper in `src/router.js` to eliminate duplicated MongoDB filtering and pagination queries between the home page and the AJAX endpoint.
+- [Prevent infinite scroll from skipping pages on failed requests](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/513e1dc764e177c16fc6c26b9f3b68be8175a7a3): Checked `response.ok` and delayed incrementing the page counter until a load succeeds so failed infinite scroll requests retry the same page.
+- [Replace debug log with shared Bootstrap error modal helper](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/dcc46867d5e773b1dec17ff68c400b76ad6e787d): Removed the leftover Spanish console log and added the shared Bootstrap error modal and `showErrorModal` helper in `public/js/app.js` and `views/footer.html`.
+- [Return JSON responses when deleting a property](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/ab7d5a32726b8583855e3972c20919197488a4d7): Updated `POST /property/:id/delete` to validate `ObjectId` values and return structured JSON responses for success and error cases.
+- [Add Bootstrap confirmation modal and AJAX property deletion](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/a867b8694b44e9e41de69e9cfb5bdae02f893dbe): Replaced the traditional delete form with a Bootstrap confirmation modal and asynchronous deletion script (`public/js/property_delete.js`) with spinner feedback, error modal handling, and home redirection.
+
+**The 5 files I have contributed to the most:**
+
+- [`src/router.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/src/router.js): Fixed `deleteImage` for properties without an image, unified `/` and `/api/properties` into `getPropertiesPage`, removed unused legacy pagination variables, and migrated `POST /property/:id/delete` to JSON responses.
+- [`public/js/property_delete.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/property_delete.js): Implemented AJAX property deletion from the confirmation modal using `toggleButtonSpinner`, `showErrorModal`, and redirection to `/` on success.
+- [`views/property_detail.html`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/views/property_detail.html): Replaced the synchronous delete form with the Bootstrap confirmation modal (`#deletePropertyModal`) and linked `property_delete.js`.
+- [`public/js/main.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/main.js): Fixed infinite scroll error handling so failed requests display `showErrorModal` and do not skip pages.
+- [`public/js/app.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/app.js): Removed the Spanish debug log and implemented the shared `showErrorModal` helper used across AJAX operations.
+
