@@ -14,12 +14,16 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-function renderError(res, status, message, backUrl, backText) {
-    res.status(status).render('error', { errorMessage: message, backUrl, backText });
+// True when the client (fetch) asks for JSON instead of an HTML page
+function wantsJson(req) {
+    return req.accepts(['html', 'json']) === 'json';
 }
 
-function renderConfirmation(res, title, message, backUrl, backText) {
-    res.render('confirmation', { title, message, backUrl, backText });
+function renderError(res, status, message, backUrl, backText) {
+    if (wantsJson(res.req)) {
+        return res.status(status).json({ error: message });
+    }
+    res.status(status).render('error', { errorMessage: message, backUrl, backText });
 }
 
 function findPropertyById(id) {
@@ -263,8 +267,12 @@ router.post('/new_property', upload.single('image'), async (req, res) => {
         property.reviews = [];
         const result = await properties.insertOne(property);
 
-        renderConfirmation(res, 'Property Created', 'The property has been added successfully.',
-            `/property/${result.insertedId}`, 'View Property');
+        res.status(201).json({
+            success: true,
+            title: 'Property Created',
+            message: 'The property has been added successfully.',
+            redirectUrl: `/property/${result.insertedId}`
+        });
     } catch (err) {
         console.error('Error creating property:', err);
         if (req.file) await deleteImage(req.file.filename);
@@ -354,8 +362,12 @@ router.post('/property/:id/edit', upload.single('image'), async (req, res) => {
             await deleteImage(property.image);
         }
 
-        renderConfirmation(res, 'Property Updated', 'The property has been updated successfully.',
-            `/property/${property._id}`, 'Back to Property Details');
+        res.json({
+            success: true,
+            title: 'Property Updated',
+            message: 'The property has been updated successfully.',
+            redirectUrl: `/property/${property._id}`
+        });
     } catch (err) {
         console.error('Error updating property:', err);
         if (req.file) await deleteImage(req.file.filename);
