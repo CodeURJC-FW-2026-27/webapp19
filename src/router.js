@@ -488,7 +488,12 @@ router.post('/property/:id/review/:reviewId/edit', async (req, res) => {
         res.status(201).json({
             success: true,
             message: 'Your review has been edited successfully',
-            review
+            review: {
+                author: req.body.author.trim(),
+                date: req.body.date,
+                rating: Number(req.body.rating),
+                comment: req.body.comment.trim()
+            }
         });
     } catch (err) {
         console.error('Error saving review:', err);
