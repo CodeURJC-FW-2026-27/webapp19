@@ -9,6 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const propertyForm = document.getElementById('propertyForm');
     const titleInput = document.getElementById('propertyTitle');
+    const titleFeedback = document.getElementById('propertyTitleFeedback');
+    let titleCheckTimer = null;
+    let isTitleUnique = true;
     const categorySelect = document.getElementById('propertyCategory');
     const statusSelect = document.getElementById('propertyStatus');
     const priceInput = document.getElementById('propertyPrice');
@@ -30,10 +33,50 @@ document.addEventListener('DOMContentLoaded', () => {
         return isValid;
     }
 
-    function validateTitle() {
+    function validateTitleFormat(){
         const value = titleInput.value.trim();
-        const startsUppercase = /^[A-ZÁÉÍÓÚÜÑ]/.test(value);
-        return setFieldValidity(titleInput, value.length > 0 && startsUppercase);
+        if(value.length === 0){
+            if(titleFeedback){
+                titleFeedback.textContent = 'Address is required.';
+            }
+            return setFieldValidity(titleInput, false);
+        }
+        if(!/^[A-ZÁÉÍÓÚÜÑ]/.test(value)){
+            if(titleFeedback){
+                titleFeedback.textContent = 'Address must start with an uppercase letter. ';
+            }
+            return setFieldValidity(titleInput, false);
+        }
+        if (!isTitleUnique){
+            if(titleFeedback) {
+                titleFeedback.textContent = 'A property with this address already exists. ';
+            }
+            return setFieldValidity(titleInput, false);
+        }
+        return setFieldValidity(titleInput, true);
+    }
+
+    async function checkTitleAvailability() {
+        const value = titleInput.value.trim();
+        if (!value || !/^[A-ZÁÉÍÓÚÜÑ]/.test(value)) {
+            isTitleUnique = true;
+            validateTitleFormat();
+            return;
+        }
+
+        const excludeId = titleInput.dataset.propertyId || '';
+        const params = new URLSearchParams({ title: value, excludeId });
+
+        try {
+            const response = await fetch(`/api/properties/check-title?${params.toString()}`);
+            const data = await response.json();
+            if (titleInput.value.trim() === value) {
+                isTitleUnique = Boolean(data.available);
+                validateTitleFormat();
+            }
+        } catch (err) {
+            console.error('Error checking property title:', err);
+        }
     }
 
     function validateCategory() {
@@ -108,7 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!file.type.startsWith('image/')) {
             fileInput.value = '';
+            fileInput.classList.remove('is-valid');
             fileInput.classList.add('is-invalid');
+            dropZone.classList.add('border-danger');
+            dropZone.classList.remove('border-secondary');
             if (feedback) {
                 feedback.textContent = 'Please select a valid image file (JPG, PNG, WEBP).';
             }
@@ -116,11 +162,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         fileInput.classList.remove('is-invalid');
+        dropZone.classList.remove('border-danger');
+        dropZone.classList.add('border-secondary');
 
-        // A new valid file replaces any previous removal
         if (removeImageFlag) {
             removeImageFlag.value = 'false';
         }
+        validateImage();
 
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -171,10 +219,49 @@ document.addEventListener('DOMContentLoaded', () => {
             if(removeImageFlag){
                 removeImageFlag.value = 'true';
             }
-            // Clear any previous invalid state
-            fileInput.classList.remove('is-invalid');
-            dropZone.classList.remove('border-danger');
-            dropZone.classList.add('border-secondary');
+            validateImage();
+        });
+    }
+    // Real-time Bootstrap field validation
+    if (titleInput) {
+        titleInput.addEventListener('input', () => {
+            isTitleUnique = true;
+            validateTitleFormat();
+            clearTimeout(titleCheckTimer);
+            titleCheckTimer = setTimeout(checkTitleAvailability, 250);
+        });
+    }
+    if (categorySelect) categorySelect.addEventListener('change', validateCategory);
+    if (statusSelect) statusSelect.addEventListener('change', validateStatus);
+    if (priceInput) priceInput.addEventListener('input', validatePrice);
+    if (locationInput) locationInput.addEventListener('input', validateLocation);
+    if (descriptionInput) descriptionInput.addEventListener('input', validateDescription);
+    if (bedroomsInput) bedroomsInput.addEventListener('input', validateBedrooms);
+    if (areaInput) areaInput.addEventListener('input', validateArea);
+
+    // Validate all fields before submitting to server
+    if (propertyForm) {
+        propertyForm.addEventListener('submit', (event) => {
+            const results = [
+                validateTitleFormat(),
+                validateCategory(),
+                validateStatus(),
+                validatePrice(),
+                validateLocation(),
+                validateDescription(),
+                validateBedrooms(),
+                validateArea(),
+                validateImage()
+            ];
+
+            if (!results.every(Boolean)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                const firstInvalid = propertyForm.querySelector('.is-invalid');
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                }
+            }
         });
     }
 });

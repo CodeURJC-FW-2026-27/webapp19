@@ -28,7 +28,9 @@
                     {{/image}}
                 </div>
                 <div class="col-md-6">
-                    <div class="badge {{#isRented}}bg-danger{{/isRented}}{{^isRented}}bg-success{{/isRented}} text-white mb-2">Status: {{status}}</div>
+                    <div
+                        class="badge {{#isRented}}bg-danger{{/isRented}}{{^isRented}}bg-success{{/isRented}} text-white mb-2">
+                        Status: {{status}}</div>
 
                     <h1 class="display-5 fw-bolder">{{title}}</h1>
                     <div class="fs-5 mb-3">
@@ -43,10 +45,36 @@
                     <!-- Main entity actions -->
                     <div class="d-flex gap-2 mb-4">
                         <a class="btn btn-outline-secondary" href="/property/{{_id}}/edit">Edit</a>
-                        <form action="/property/{{_id}}/delete" method="POST" style="display:inline;">
-                            <button class="btn btn-outline-danger" type="submit">Delete</button>
-                        </form>
+                        <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal"
+                            data-bs-target="#deletePropertyModal">Delete</button>
                         <a class="btn btn-outline-dark" href="/">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete property confirmation modal -->
+            <div class="modal fade" id="deletePropertyModal" tabindex="-1"
+                aria-labelledby="deletePropertyModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="deletePropertyModalLabel">Delete Property</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to delete <strong>{{title}}</strong>? This action cannot be undone.
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-danger" id="confirmDeletePropertyBtn"
+                                data-property-id="{{_id}}">
+                                <span id="deletePropertySpinner"
+                                    class="spinner-border spinner-border-sm d-none me-1" role="status"
+                                    aria-hidden="true"></span>
+                                Delete
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -57,11 +85,11 @@
             <!-- SECONDARY ENTITY: REVIEWS / COMMENTS -->
             <div class="row">
                 <div class="col-lg-8 mx-auto">
-                    <h3 class="mb-4">Reviews & Comments</h3>
+                    <h3 id="reviewSection" class="mb-4">Reviews & Comments</h3>
 
                     <!-- List of secondary entity items -->
                     {{#property.reviews}}
-                    <div class="card mb-3">
+                    <div class="card mb-3" id="{{_id}}">
                         <div class="card-body p-2 p-md-3">
                             <div class="d-flex flex-wrap justify-content-start align-items-center mb-2">
                                 <h6 class="fw-bold mb-0">{{author}}</h6>
@@ -75,10 +103,10 @@
                             <small class="text-muted text-start d-block mb-0 w-100 mt-1">{{date}}</small>
                             <p class="card-text small text-muted">{{comment}}</p>
                             <div class="d-flex flex-nowrap">
-                                <a class="btn btn-sm btn-outline-secondary"
-                                    href="/property/{{property._id}}/review/{{_id}}/edit">Edit</a>
-                                <form action="/property/{{property._id}}/review/{{_id}}/delete" method="POST" data-review-form
-                                    class="d-inline">
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    onclick="beginEditReview(event)">Edit</button>
+                                <form action="/property/{{property._id}}/review/{{_id}}/delete" method="POST"
+                                    data-review-form class="d-inline">
                                     <button class="btn btn-sm btn-outline-danger ms-1" type="submit">Delete</button>
                                 </form>
                             </div>
@@ -86,14 +114,14 @@
                     </div>
                     {{/property.reviews}}
                     {{^property.reviews}}
-                    <p class="text-muted">No reviews yet. Be the first to leave one!</p>
+                    <p class="text-muted" id="noReviews">No reviews yet. Be the first to leave one!</p>
                     {{/property.reviews}}
 
                     <!-- Form to create a new secondary entity item -->
                     <div class="card mt-4 bg-light">
                         <div class="card-body">
                             <h5 class="card-title mb-3">Add a Review</h5>
-                            <form action="/property/{{property._id}}/review" method="POST" data-review-form>
+                            <form action="/property/{{property._id}}/review" method="POST">
                                 <div class="mb-3">
                                     <label for="reviewAuthor" class="form-label">Your Name</label>
                                     <input type="text" class="form-control" id="reviewAuthor" name="author"
@@ -132,6 +160,9 @@
 
     {{> footer}}
     <script src="/js/review_requests.js"></script>
+
+    <script src="/js/property_detail.js"></script>
+    <script src="/js/property_delete.js"></script>
 
 </body>
 

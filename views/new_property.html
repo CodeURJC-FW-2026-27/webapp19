@@ -109,10 +109,10 @@
                                         <div class="invalid-feedback" id="propertyImageFeedback">Please select a valid image file.</div>
 
                                         <!-- Image preview container + Remove button -->
-                                        <div id="imagePreviewContainer" class="mt-3 {{^isEdit}}d-none{{/isEdit}}">
+                                        <div id="imagePreviewContainer" class="mt-3 {{^hasImage}}d-none{{/hasImage}}">
                                             <div class="position-relative d-inline-block">
                                                 <img id="imagePreview"
-                                                    src="{{#isEdit}}/uploads/{{property.image}}{{/isEdit}}"
+                                                    src="{{#hasImage}}/uploads/{{property.image}}{{/hasImage}}"
                                                     class="img-thumbnail property-preview-image"
                                                     alt="Preview for {{property.title}}" />
                                             </div>

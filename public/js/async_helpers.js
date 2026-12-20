@@ -1,4 +1,5 @@
 // Shared helpers for AJAX operations (classic script, plain global functions).
+// Expects showErrorModal() from /js/app.js.
 
 const GENERIC_ERROR = 'Something went wrong. Please try again later.';
 
@@ -26,14 +27,7 @@ function toggleButtonSpinner(button, isLoading) {
     }
 }
 
-// Shows the error modal with the given message.
-function showErrorModal(message) {
-    const modalElement = document.getElementById('errorModal');
-    document.getElementById('errorModalMessage').textContent = message;
-    bootstrap.Modal.getOrCreateInstance(modalElement).show();
-}
-
-// Sends the form with fetch. Returns { title, message, redirectUrl } or throws an Error.
+// Sends the form with fetch. Returns the parsed JSON body or throws an Error.
 async function sendForm(form) {
     // Multipart forms (file uploads) need FormData; the rest go urlencoded.
     const body = form.enctype === 'multipart/form-data'
@@ -55,7 +49,7 @@ async function sendForm(form) {
     }
 
     if (!response.ok) {
-        throw new Error(data.error || GENERIC_ERROR);
+        throw new Error(data.error || data.message || GENERIC_ERROR);
     }
     return data;
 }

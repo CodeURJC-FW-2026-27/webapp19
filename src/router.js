@@ -26,13 +26,6 @@ function renderError(res, status, message, backUrl, backText) {
     res.status(status).render('error', { errorMessage: message, backUrl, backText });
 }
 
-function renderConfirmation(res, title, message, backUrl, backText) {
-    if (wantsJson(res.req)) {
-        return res.json({ title, message, redirectUrl: backUrl });
-    }
-    res.render('confirmation', { title, message, backUrl, backText });
-}
-
 function findPropertyById(id) {
     return properties.findOne({ _id: new ObjectId(id) });
 }
@@ -41,7 +34,10 @@ function findReview(property, reviewId) {
     return property.reviews.find(review => review._id.toString() === reviewId);
 }
 
-function deleteImage(filename) {
+async function deleteImage(filename) {
+    if (!filename) {
+        return;
+    }
     return fs.rm(path.join('uploads', path.basename(filename)), { force: true });
 }
 
@@ -64,7 +60,9 @@ function getPropertyData(body) {
 async function validateProperty(body, file, property) {
     const { title, location, bedrooms, area, price, status, category, description } = body;
 
-    if (!title || !location || !bedrooms || !area || !price || !status || !category || !description) {
+    if (!title || !location || bedrooms === undefined || bedrooms === '' ||
+        area === undefined || area === '' || price === undefined || price === '' ||
+        !status || !category || !description) {
         return 'All property fields are required.';
     }
     if (!title.trim() || !location.trim() || !description.trim()) {
@@ -146,55 +144,54 @@ function validateReview(body, property, reviewId) {
 // MAIN PAGE (listing, pagination, search and category filter)
 // ============================================================================
 
+// Shared query helper for the main page and the AJAX properties endpoint
+async function getPropertiesPage(queryParams) {
+    const perPage = 6;
+    const page = Math.max(1, parseInt(queryParams.page) || 1);
+    const search = queryParams.search ? queryParams.search.trim() : '';
+    const category = queryParams.type ? queryParams.type.trim() : '';
+
+    const filter = {};
+    if (search) {
+        filter.$or = [
+            { title: { $regex: search, $options: 'i' } },
+            { location: { $regex: search, $options: 'i' } }
+        ];
+    }
+    if (category) {
+        filter.category = category;
+    }
+
+    const totalProperties = await properties.countDocuments(filter);
+    const totalPages = Math.max(1, Math.ceil(totalProperties / perPage));
+    const propertyList = await properties.find(filter)
+        .skip((page - 1) * perPage)
+        .limit(perPage)
+        .toArray();
+    propertyList.forEach(p => p.isRented = p.status === 'Rented');
+
+    return {
+        propertyList,
+        page,
+        search,
+        category,
+        hasNextPage: page < totalPages
+    };
+}
+
 router.get('/', async (req, res) => {
     try {
-        const perPage = 6;
-        const page = Math.max(1, parseInt(req.query.page) || 1);
-        const search = req.query.search ? req.query.search.trim() : '';
-        const category = req.query.type ? req.query.type.trim() : '';
-
-        const filter = {};
-        if (search) {
-            filter.$or = [
-                { title: { $regex: search, $options: 'i' } },
-                { location: { $regex: search, $options: 'i' } }
-            ];
-        }
-        if (category) {
-            filter.category = category;
-        }
-
-        const totalProperties = await properties.countDocuments(filter);
-        const totalPages = Math.max(1, Math.ceil(totalProperties / perPage));
-        const propertyList = await properties.find(filter)
-            .skip((page - 1) * perPage)
-            .limit(perPage)
-            .toArray();
-        propertyList.forEach(p => p.isRented = p.status === 'Rented');
-
-        // Page links keep the search and the category
-        let query = '';
-        if (search) query += `&search=${encodeURIComponent(search)}`;
-        if (category) query += `&type=${encodeURIComponent(category)}`;
-
-        const pages = [];
-        for (let i = 1; i <= totalPages; i++) {
-            pages.push({ number: i, isCurrent: i === page, url: `/?page=${i}${query}` });
-        }
+        const { propertyList, search, category, hasNextPage } = await getPropertiesPage(req.query);
 
         res.render('index', {
             properties: propertyList,
-            pages,
             search,
             selectedType: category,
             isAllTypes: !category,
             isSharedApartment: category === 'Shared Apartment',
             isFullHouse: category === 'Full House',
             isRoom: category === 'Room',
-            hasPrevPage: page > 1,
-            prevPageUrl: `/?page=${page - 1}${query}`,
-            hasNextPage: page < totalPages,
-            nextPageUrl: `/?page=${page + 1}${query}`
+            hasNextPage
         });
     } catch (err) {
         console.error('Error retrieving properties:', err);
@@ -205,33 +202,11 @@ router.get('/', async (req, res) => {
 // JSON endpoint for AJAX infinite scroll pagination
 router.get('/api/properties', async (req, res) => {
     try {
-        const perPage = 6;
-        const page = Math.max(1, parseInt(req.query.page) || 1);
-        const search = req.query.search ? req.query.search.trim() : '';
-        const category = req.query.type ? req.query.type.trim() : '';
-
-        const filter = {};
-        if (search) {
-            filter.$or = [
-                { title: { $regex: search, $options: 'i' } },
-                { location: { $regex: search, $options: 'i' } }
-            ];
-        }
-        if (category) {
-            filter.category = category;
-        }
-
-        const totalProperties = await properties.countDocuments(filter);
-        const totalPages = Math.max(1, Math.ceil(totalProperties / perPage));
-        const propertyList = await properties.find(filter)
-            .skip((page - 1) * perPage)
-            .limit(perPage)
-            .toArray();
-        propertyList.forEach(p => p.isRented = p.status === 'Rented');
+        const { propertyList, page, hasNextPage } = await getPropertiesPage(req.query);
 
         res.json({
             properties: propertyList,
-            hasMore: page < totalPages,
+            hasMore: hasNextPage,
             nextPage: page + 1
         });
     } catch (err) {
@@ -292,8 +267,12 @@ router.post('/new_property', upload.single('image'), async (req, res) => {
         property.reviews = [];
         const result = await properties.insertOne(property);
 
-        renderConfirmation(res, 'Property Created', 'The property has been added successfully.',
-            `/property/${result.insertedId}`, 'View Property');
+        res.status(201).json({
+            success: true,
+            title: 'Property Created',
+            message: 'The property has been added successfully.',
+            redirectUrl: `/property/${result.insertedId}`
+        });
     } catch (err) {
         console.error('Error creating property:', err);
         if (req.file) await deleteImage(req.file.filename);
@@ -335,6 +314,7 @@ router.get('/property/:id/edit', async (req, res) => {
         // The same form as new_property is used, with the current data
         res.render('new_property', {
             isEdit: true,
+            hasImage: Boolean(property.image),
             formAction: `/property/${property._id}/edit`,
             pageTitle: 'Edit Property',
             submitText: 'Save Changes',
@@ -371,7 +351,7 @@ router.post('/property/:id/edit', upload.single('image'), async (req, res) => {
 
         if (req.file) {
             newData.image = req.file.filename;
-        }else if(shouldRemoveImage){
+        } else if (shouldRemoveImage) {
             newData.image = '';
         }
 
@@ -382,8 +362,12 @@ router.post('/property/:id/edit', upload.single('image'), async (req, res) => {
             await deleteImage(property.image);
         }
 
-        renderConfirmation(res, 'Property Updated', 'The property has been updated successfully.',
-            `/property/${property._id}`, 'Back to Property Details');
+        res.json({
+            success: true,
+            title: 'Property Updated',
+            message: 'The property has been updated successfully.',
+            redirectUrl: `/property/${property._id}`
+        });
     } catch (err) {
         console.error('Error updating property:', err);
         if (req.file) await deleteImage(req.file.filename);
@@ -394,20 +378,22 @@ router.post('/property/:id/edit', upload.single('image'), async (req, res) => {
 
 router.post('/property/:id/delete', async (req, res) => {
     try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(404).json({ success: false, message: 'Property not found.' });
+        }
+
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
+            return res.status(404).json({ success: false, message: 'Property not found.' });
         }
 
         await properties.deleteOne({ _id: property._id });
         await deleteImage(property.image);
 
-        renderConfirmation(res, 'Property Deleted', 'The property has been deleted successfully.',
-            '/', 'Back to Home');
+        res.json({ success: true, message: 'The property has been deleted successfully.' });
     } catch (err) {
         console.error('Error deleting property:', err);
-        renderError(res, 500, 'An error occurred while deleting the property.',
-            `/property/${req.params.id}`, 'Back to Property');
+        res.status(500).json({ success: false, message: 'An error occurred while deleting the property.' });
     }
 });
 
@@ -419,32 +405,31 @@ router.post('/property/:id/review', async (req, res) => {
     try {
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
+            return res.status(404).json({ success: false, message: 'Property not found' });
         }
 
         const errorMsg = validateReview(req.body, property, null);
         if (errorMsg) {
-            return renderError(res, 400, errorMsg, `/property/${property._id}`, 'Back to Property');
+            return res.status(400).json({ success: false, message: errorMsg });
         }
 
-        await properties.updateOne({ _id: property._id }, {
-            $push: {
-                reviews: {
-                    _id: new ObjectId(),
-                    author: req.body.author.trim(),
-                    date: req.body.date,
-                    rating: Number(req.body.rating),
-                    comment: req.body.comment.trim()
-                }
-            }
-        });
+        const review = {
+            _id: new ObjectId(),
+            author: req.body.author.trim(),
+            date: req.body.date,
+            rating: Number(req.body.rating),
+            comment: req.body.comment.trim()
+        };
+        await properties.updateOne({ _id: property._id }, { $push: { reviews: review } });
 
-        renderConfirmation(res, 'Review Submitted', 'Your review has been added successfully.',
-            `/property/${property._id}`, 'Back to Property Details');
+        res.status(201).json({
+            success: true,
+            message: 'Your review has been added successfully',
+            review
+        });
     } catch (err) {
         console.error('Error saving review:', err);
-        renderError(res, 500, 'An unexpected error occurred while saving your review.',
-            `/property/${req.params.id}`, 'Back to Property');
+        res.status(500).json({ success: false, message: 'An unexpected error occurred while saving your review' });
     }
 });
 
@@ -452,24 +437,22 @@ router.get('/property/:id/review/:reviewId/edit', async (req, res) => {
     try {
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
+            return res.status(404).json({ success: false, message: 'Property not found' });
         }
 
         const review = findReview(property, req.params.reviewId);
         if (!review) {
-            return renderError(res, 404, 'Review not found.', `/property/${property._id}`, 'Back to Property');
+            return res.status(404).json({ success: false, message: 'Review not found' });
         }
 
-        // Options of the rating select, the current rating is marked as selected
         const ratings = [];
         for (let i = 5; i >= 1; i--) {
             ratings.push({ value: i, label: i === 1 ? '1 Star' : `${i} Stars`, selected: i === review.rating });
         }
-
         res.render('edit_review', { property, review, ratings });
     } catch (err) {
         console.error('Error loading edit review form:', err);
-        renderError(res, 500, 'An error occurred while loading the review edit form.',
+        renderError(res, 500, 'An error occurred while loading the review edit form',
             `/property/${req.params.id}`, 'Back to Property');
     }
 });
@@ -478,18 +461,16 @@ router.post('/property/:id/review/:reviewId/edit', async (req, res) => {
     try {
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
+            return res.status(404).json({ success: false, message: 'Property not found' });
         }
-
         const review = findReview(property, req.params.reviewId);
         if (!review) {
-            return renderError(res, 404, 'Review not found.', `/property/${property._id}`, 'Back to Property');
+            return res.status(404).json({ success: false, message: 'Review not found' });
         }
 
         const errorMsg = validateReview(req.body, property, req.params.reviewId);
         if (errorMsg) {
-            return renderError(res, 400, errorMsg,
-                `/property/${property._id}/review/${review._id}/edit`, 'Back to Edit Review');
+            return res.status(400).json({ success: false, message: errorMsg });
         }
 
         await properties.updateOne(
@@ -504,12 +485,14 @@ router.post('/property/:id/review/:reviewId/edit', async (req, res) => {
             }
         );
 
-        renderConfirmation(res, 'Review Updated', 'Your review has been updated successfully.',
-            `/property/${property._id}`, 'Back to Property Details');
+        res.status(201).json({
+            success: true,
+            message: 'Your review has been added successfully',
+            review
+        });
     } catch (err) {
-        console.error('Error updating review:', err);
-        renderError(res, 500, 'An error occurred while updating the review.',
-            `/property/${req.params.id}`, 'Back to Property');
+        console.error('Error saving review:', err);
+        res.status(500).json({ success: false, message: 'An unexpected error occurred while saving your review' });
     }
 });
 
@@ -517,22 +500,24 @@ router.post('/property/:id/review/:reviewId/delete', async (req, res) => {
     try {
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
+            return res.status(404).json({ success: false, message: 'Property not found.' });
         }
 
         const review = findReview(property, req.params.reviewId);
         if (!review) {
-            return renderError(res, 404, 'Review not found.', `/property/${property._id}`, 'Back to Property');
+            return res.status(404).json({ success: false, message: 'Review not found.' });
         }
 
         await properties.updateOne({ _id: property._id }, { $pull: { reviews: { _id: review._id } } });
 
-        renderConfirmation(res, 'Review Deleted', 'The review has been deleted successfully.',
-            `/property/${property._id}`, 'Back to Property Details');
+        res.json({
+            success: true,
+            message: 'The review has been deleted successfully.',
+            redirectUrl: `/property/${property._id}`
+        });
     } catch (err) {
         console.error('Error deleting review:', err);
-        renderError(res, 500, 'An error occurred while deleting the review.',
-            `/property/${req.params.id}`, 'Back to Property');
+        res.status(500).json({ success: false, message: 'An error occurred while deleting the review.' });
     }
 });
 
