@@ -366,20 +366,22 @@ router.post('/property/:id/edit', upload.single('image'), async (req, res) => {
 
 router.post('/property/:id/delete', async (req, res) => {
     try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(404).json({ success: false, message: 'Property not found.' });
+        }
+
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
+            return res.status(404).json({ success: false, message: 'Property not found.' });
         }
 
         await properties.deleteOne({ _id: property._id });
         await deleteImage(property.image);
 
-        renderConfirmation(res, 'Property Deleted', 'The property has been deleted successfully.',
-            '/', 'Back to Home');
+        res.json({ success: true, message: 'The property has been deleted successfully.' });
     } catch (err) {
         console.error('Error deleting property:', err);
-        renderError(res, 500, 'An error occurred while deleting the property.',
-            `/property/${req.params.id}`, 'Back to Property');
+        res.status(500).json({ success: false, message: 'An error occurred while deleting the property.' });
     }
 });
 
