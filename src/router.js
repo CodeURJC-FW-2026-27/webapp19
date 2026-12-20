@@ -56,8 +56,8 @@ function getPropertyData(body) {
 async function validateProperty(body, file, property) {
     const { title, location, bedrooms, area, price, status, category, description } = body;
 
-    if (!title || !location || bedrooms === undefined || bedrooms === '' || 
-        area === undefined || area ==='' || price === undefined|| price === '' || 
+    if (!title || !location || bedrooms === undefined || bedrooms === '' ||
+        area === undefined || area === '' || price === undefined || price === '' ||
         !status || !category || !description) {
         return 'All property fields are required.';
     }
@@ -343,7 +343,7 @@ router.post('/property/:id/edit', upload.single('image'), async (req, res) => {
 
         if (req.file) {
             newData.image = req.file.filename;
-        }else if(shouldRemoveImage){
+        } else if (shouldRemoveImage) {
             newData.image = '';
         }
 
@@ -391,7 +391,7 @@ router.post('/property/:id/review', async (req, res) => {
     try {
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return res.status(404).json({ success: false, message: 'Property not found.' });
+            return res.status(404).json({ success: false, message: 'Property not found' });
         }
 
         const errorMsg = validateReview(req.body, property, null);
@@ -410,12 +410,12 @@ router.post('/property/:id/review', async (req, res) => {
 
         res.status(201).json({
             success: true,
-            message: 'Your review has been added successfully.',
+            message: 'Your review has been added successfully',
             review
         });
     } catch (err) {
         console.error('Error saving review:', err);
-        res.status(500).json({ success: false, message: 'An unexpected error occurred while saving your review.' });
+        res.status(500).json({ success: false, message: 'An unexpected error occurred while saving your review' });
     }
 });
 
@@ -423,24 +423,22 @@ router.get('/property/:id/review/:reviewId/edit', async (req, res) => {
     try {
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
+            return res.status(404).json({ success: false, message: 'Property not found' });
         }
 
         const review = findReview(property, req.params.reviewId);
         if (!review) {
-            return renderError(res, 404, 'Review not found.', `/property/${property._id}`, 'Back to Property');
+            return res.status(404).json({ success: false, message: 'Review not found' });
         }
 
-        // Options of the rating select, the current rating is marked as selected
         const ratings = [];
         for (let i = 5; i >= 1; i--) {
             ratings.push({ value: i, label: i === 1 ? '1 Star' : `${i} Stars`, selected: i === review.rating });
         }
-
         res.render('edit_review', { property, review, ratings });
     } catch (err) {
         console.error('Error loading edit review form:', err);
-        renderError(res, 500, 'An error occurred while loading the review edit form.',
+        renderError(res, 500, 'An error occurred while loading the review edit form',
             `/property/${req.params.id}`, 'Back to Property');
     }
 });
@@ -449,18 +447,16 @@ router.post('/property/:id/review/:reviewId/edit', async (req, res) => {
     try {
         const property = await findPropertyById(req.params.id);
         if (!property) {
-            return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
+            return res.status(404).json({ success: false, message: 'Property not found' });
         }
-
         const review = findReview(property, req.params.reviewId);
         if (!review) {
-            return renderError(res, 404, 'Review not found.', `/property/${property._id}`, 'Back to Property');
+            return res.status(404).json({ success: false, message: 'Review not found' });
         }
 
         const errorMsg = validateReview(req.body, property, req.params.reviewId);
         if (errorMsg) {
-            return renderError(res, 400, errorMsg,
-                `/property/${property._id}/review/${review._id}/edit`, 'Back to Edit Review');
+            return res.status(400).json({ success: false, message: errorMsg });
         }
 
         await properties.updateOne(
@@ -475,12 +471,14 @@ router.post('/property/:id/review/:reviewId/edit', async (req, res) => {
             }
         );
 
-        renderConfirmation(res, 'Review Updated', 'Your review has been updated successfully.',
-            `/property/${property._id}`, 'Back to Property Details');
+        res.status(201).json({
+            success: true,
+            message: 'Your review has been added successfully',
+            review
+        });
     } catch (err) {
-        console.error('Error updating review:', err);
-        renderError(res, 500, 'An error occurred while updating the review.',
-            `/property/${req.params.id}`, 'Back to Property');
+        console.error('Error saving review:', err);
+        res.status(500).json({ success: false, message: 'An unexpected error occurred while saving your review' });
     }
 });
 

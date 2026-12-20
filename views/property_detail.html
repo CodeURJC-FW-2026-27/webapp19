@@ -63,7 +63,7 @@
 
                     <!-- List of secondary entity items -->
                     {{#property.reviews}}
-                    <div class="card mb-3">
+                    <div class="card mb-3" id="{{_id}}">
                         <div class="card-body p-2 p-md-3">
                             <div class="d-flex flex-wrap justify-content-start align-items-center mb-2">
                                 <h6 class="fw-bold mb-0">{{author}}</h6>
@@ -77,8 +77,8 @@
                             <small class="text-muted text-start d-block mb-0 w-100 mt-1">{{date}}</small>
                             <p class="card-text small text-muted">{{comment}}</p>
                             <div class="d-flex flex-nowrap">
-                                <a class="btn btn-sm btn-outline-secondary"
-                                    href="/property/{{property._id}}/review/{{_id}}/edit">Edit</a>
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    onclick="beginEditReview(event)">Edit</button>
                                 <form action="/property/{{property._id}}/review/{{_id}}/delete" method="POST"
                                     class="d-inline">
                                     <button class="btn btn-sm btn-outline-danger ms-1" type="submit">Delete</button>

@@ -13,7 +13,6 @@ function copyImages() {
         }
     }
 }
-
 export async function connectDB() {
     try {
         await client.connect();
