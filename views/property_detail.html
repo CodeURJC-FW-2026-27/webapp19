@@ -117,15 +117,18 @@
                     <div class="card mt-4 bg-light">
                         <div class="card-body">
                             <h5 class="card-title mb-3">Add a Review</h5>
-                            <form action="/property/{{property._id}}/review" method="POST">
+                            <form id="new-review-form" action="/property/{{property._id}}/review" method="POST"
+                                novalidate>
                                 <div class="mb-3">
                                     <label for="reviewAuthor" class="form-label">Your Name</label>
                                     <input type="text" class="form-control" id="reviewAuthor" name="author"
                                         minlength="2" maxlength="50" required placeholder="e.g. Maria Rodríguez">
+                                    <div class="invalid-feedback">Author name must be between 2-50 characters</div>
                                 </div>
                                 <div class="mb-3">
                                     <label for="reviewDate" class="form-label">Date</label>
                                     <input type="date" class="form-control" id="reviewDate" name="date" required>
+                                    <div class="invalid-feedback">Invalid date format</div>
                                 </div>
                                 <div class="mb-3">
                                     <label for="reviewRating" class="form-label">Rating</label>
@@ -136,12 +139,14 @@
                                         <option value="2">2 Stars</option>
                                         <option value="1">1 Star</option>
                                     </select>
+                                    <div class="invalid-feedback">Rating must be a number between 1-5</div>
                                 </div>
                                 <div class="mb-3">
                                     <label for="reviewComment" class="form-label">Comment</label>
                                     <textarea class="form-control" id="reviewComment" name="comment" rows="3"
                                         minlength="5" maxlength="500" required
                                         placeholder="Write your review here..."></textarea>
+                                    <div class="invalid-feedback">The review text must be between 5-500 characters</div>
                                 </div>
                                 <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
                                     <button type="submit" class="btn btn-primary">Create</button>

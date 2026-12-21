@@ -1,40 +1,15 @@
-// Devuelve un objeto { campo: mensaje } con los errores de formato (vacío si todo es correcto)
-function checkReviewErrors({ author, date, rating, comment }) {
-    const errors = {};
-    if (author.length < 2 || author.length > 50) {
-        errors.author = "The author name must be between 2 and 50 characters.";
-    }
-    if (!date || Number.isNaN(Date.parse(date))) {
-        errors.date = "Please provide a valid date.";
-    }
-    if (!Number.isInteger(Number(rating)) || rating < 1 || rating > 5) {
-        errors.rating = "Rating must be a number between 1 and 5.";
-    }
-    if (comment.length < 5 || comment.length > 500) {
-        errors.comment = "The review text must be between 5 and 500 characters.";
-    }
-    return errors;
-}
 async function createReview(event) {
     event.preventDefault();
 
     const form = event.currentTarget;
     const propertyId = form.getAttribute("action").split("/")[2];
+    form.classList.add("was-validated");
+    if (!form.checkValidity()) return false;
 
-    // Not using getElementById in case it gets confused with the edit review form
     const author = form.elements.author.value.trim();
     const date = form.elements.date.value.trim();
     const rating = form.elements.rating.value;
     const comment = form.elements.comment.value.trim();
-    const errors = checkReviewErrors({ author, date, rating, comment });
-    form.querySelectorAll(".field-error").forEach(error => error.remove());
-    for (const [field, message] of Object.entries(errors)) {
-        const warning = document.createElement("div");
-        warning.className = "field-error text-danger small mt-1";
-        warning.textContent = message;
-        form.elements[field].insertAdjacentElement("afterend", warning);
-    }
-    if (Object.keys(errors).length > 0) return false;
 
     try {
         const response = await fetch(`/property/${propertyId}/review`, {
@@ -47,6 +22,7 @@ async function createReview(event) {
 
         if (response.ok && result.success) {
             form.reset();
+            form.classList.remove("was-validated");
             document.getElementById("noReviews")?.remove();
 
             let stars = "";
@@ -121,23 +97,27 @@ function beginEditReview(event) {
         <input type="hidden" name="reviewId" value="${reviewId}">
         <div class="row g-2 mb-2">
             <div class="col-12">
-                <label for="reviewAuthor" class="form-label small mb-1">Your Name</label>
-                <input type="text" class="form-control form-control-sm" id="reviewAuthor" name="author"
+                <label for="editReviewAuthor" class="form-label small mb-1">Your Name</label>
+                <input type="text" class="form-control form-control-sm" id="editReviewAuthor" name="author"
                     minlength="2" maxlength="50" required placeholder="e.g. Maria Rodríguez">
+                <div class="invalid-feedback">The author name must be between 2 and 50 characters.</div>
             </div>
             <div class="col-7">
-                <label for="reviewDate" class="form-label small mb-1">Date</label>
-                <input type="date" class="form-control form-control-sm" id="reviewDate" name="date" required>
+                <label for="editReviewDate" class="form-label small mb-1">Date</label>
+                <input type="date" class="form-control form-control-sm" id="editReviewDate" name="date" required>
+                <div class="invalid-feedback">Please provide a valid date.</div>
             </div>
             <div class="col-5">
-                <label for="reviewRating" class="form-label small mb-1">Rating</label>
-                <select class="form-select form-select-sm" id="reviewRating" name="rating" required>${options}</select>
+                <label for="editReviewRating" class="form-label small mb-1">Rating</label>
+                <select class="form-select form-select-sm" id="editReviewRating" name="rating" required>${options}</select>
+                <div class="invalid-feedback">Rating must be between 1 and 5.</div>
             </div>
         </div>
         <div class="row mb-2">
-            <label for="reviewComment" class="form-label small mb-1">Comment</label>
-            <textarea class="form-control form-control-sm" id="reviewComment" name="comment" rows="3"
+            <label for="editReviewComment" class="form-label small mb-1">Comment</label>
+            <textarea class="form-control form-control-sm" id="editReviewComment" name="comment" rows="3"
                 minlength="5" maxlength="500" required placeholder="Write your review here..."></textarea>
+            <div class="invalid-feedback">The review text must be between 5 and 500 characters.</div>
         </div>
         <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
             <button type="submit" class="btn btn-sm btn-primary">Save</button>
@@ -171,21 +151,14 @@ async function saveEditReview(event) {
     const form = event.currentTarget;
     const propertyId = reviewForm.getAttribute("action").split("/")[2];
     const reviewId = form.elements.reviewId.value;
+    form.classList.add("was-validated");
+    if (!form.checkValidity()) return false;
 
     const author = form.elements.author.value.trim();
     const date = form.elements.date.value.trim();
     const rating = form.elements.rating.value;
     const comment = form.elements.comment.value.trim();
 
-    const errors = checkReviewErrors({ author, date, rating, comment });
-    form.querySelectorAll(".field-error").forEach(error => error.remove());
-    for (const [name, message] of Object.entries(errors)) {
-        const warning = document.createElement("div");
-        warning.className = "field-error text-danger small mt-1";
-        warning.textContent = message;
-        form.elements[name].insertAdjacentElement("afterend", warning);
-    }
-    if (Object.keys(errors).length > 0) return false;
     try {
         const response = await fetch(`/property/${propertyId}/review/${reviewId}/edit`, {
             method: "POST",
@@ -243,6 +216,5 @@ async function deleteReview(event) {
     }
 }
 const reviewForm = document.querySelector('form[action$="/review"]');
-reviewForm.noValidate = true;
 reviewForm.addEventListener("submit", createReview);
 
