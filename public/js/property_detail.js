@@ -78,7 +78,6 @@ async function createReview(event) {
     newReview.querySelector("small.text-muted").textContent = review.date;
     newReview.querySelector("p.card-text").textContent = review.comment;
 
-    // La reseña aparece justo encima del formulario
     form.closest(".card.mt-4").insertAdjacentElement("beforebegin", newReview);
     return false;
 }
@@ -100,7 +99,6 @@ function beginEditReview(event) {
         options += `<option value="${i}"${i === rating ? " selected" : ""}>${i} Star${i > 1 ? "s" : ""}</option>`;
     }
 
-    // El id de la tarjeta es el id de la reseña; el de la propiedad está en la action del formulario de crear
     const reviewId = card.id;
     const propertyId = reviewForm.getAttribute("action").split("/")[2];
     const form = document.createElement("form");
@@ -149,7 +147,6 @@ function beginEditReview(event) {
     body.insertAdjacentElement("afterend", form);
 }
 
-// Descarta la edición: elimina el formulario y vuelve a mostrar la reseña sin cambios
 function cancelEditReview(event) {
     event.preventDefault();
     const form = event.currentTarget;

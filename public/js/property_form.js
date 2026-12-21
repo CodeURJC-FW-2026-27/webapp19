@@ -24,19 +24,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    // The file input is hidden, so its state is also shown on the border of the drop zone
     function updateDropZoneBorder() {
         const isValid = fileInput.checkValidity();
         dropZone.classList.toggle('border-danger', !isValid);
         dropZone.classList.toggle('border-secondary', isValid);
     }
 
-    // Open the native file explorer when clicking on the drop zone
     dropZone.addEventListener('click', () => {
         fileInput.click();
     });
 
-    // Accessibility: open file explorer with Enter or Space key
     dropZone.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
@@ -44,7 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Read selected image with FileReader and show instant preview in the DOM
     function previewSelectedImage(file) {
         if (!file) {
             return;
@@ -81,25 +77,21 @@ document.addEventListener('DOMContentLoaded', () => {
         reader.readAsDataURL(file);
     }
 
-    // Listen to file selection from the file explorer
     fileInput.addEventListener('change', () => {
         const selectedFile = fileInput.files[0];
         previewSelectedImage(selectedFile);
     });
 
 
-    //Highlight dorp zone when dragging a file over it
     dropZone.addEventListener('dragover', (event) => {
         event.preventDefault();
         dropZone.classList.add('drag-over');
     });
 
-    //Remove highlight when dragging leaves the drop zone
     dropZone.addEventListener('dragleave', () => {
         dropZone.classList.remove('drag-over');
     });
 
-    //Handle file dropped onto the drop zone
     dropZone.addEventListener('drop', (event) => {
         event.preventDefault();
         dropZone.classList.remove('drag-over');
@@ -113,7 +105,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    //Remove selected or existing image preview when clicking Remove button
     if (removeImageBtn) {
         removeImageBtn.addEventListener('click', () => {
             fileInput.value = '';
@@ -122,14 +113,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (removeImageFlag) {
                 removeImageFlag.value = 'true';
             }
-            // Required on create, optional on edit: the browser decides, Bootstrap shows the result
             fileInput.setCustomValidity('');
             fileInput.classList.toggle('is-invalid', !fileInput.checkValidity());
             updateDropZoneBorder();
         });
     }
 
-    // Real-time title validation: not empty, starts with uppercase and not already in use
     function validateTitleFormat() {
         const value = titleInput.value.trim();
         let message = '';
@@ -166,7 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 300);
     });
 
-    // Validate all fields before submitting to server
     propertyForm.addEventListener('submit', (event) => {
         propertyForm.classList.add('was-validated');
         updateDropZoneBorder();

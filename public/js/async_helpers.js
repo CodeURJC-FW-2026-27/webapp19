@@ -1,9 +1,5 @@
-// Shared helpers for AJAX operations (classic script, plain global functions).
-// Expects showErrorModal() from /js/app.js.
-
 const GENERIC_ERROR = 'Something went wrong. Please try again later.';
 
-// Shows or hides a spinner inside a button and disables/enables it.
 function toggleButtonSpinner(button, isLoading) {
     if (!button) {
         return;
@@ -27,9 +23,7 @@ function toggleButtonSpinner(button, isLoading) {
     }
 }
 
-// Sends the form with fetch. Returns the parsed JSON body or throws an Error.
 async function sendForm(form) {
-    // Multipart forms (file uploads) need FormData; the rest go urlencoded.
     const body = form.enctype === 'multipart/form-data'
         ? new FormData(form)
         : new URLSearchParams(new FormData(form));
@@ -44,7 +38,6 @@ async function sendForm(form) {
         });
         data = await response.json();
     } catch (error) {
-        // Network failure or the body was not JSON.
         throw new Error(GENERIC_ERROR);
     }
 
@@ -54,8 +47,6 @@ async function sendForm(form) {
     return data;
 }
 
-// Sends the form while showing a spinner; onSuccess receives the server data.
-// The button is disabled meanwhile, so the form cannot be sent twice.
 async function submitFormAsync(form, onSuccess) {
     const submitButton = form.querySelector('[type="submit"]');
     toggleButtonSpinner(submitButton, true);
@@ -64,7 +55,6 @@ async function submitFormAsync(form, onSuccess) {
         const data = await sendForm(form);
         await onSuccess(data);
     } catch (error) {
-        // The form is not touched, so the user can fix it and try again.
         showErrorModal(error.message);
     } finally {
         toggleButtonSpinner(submitButton, false);

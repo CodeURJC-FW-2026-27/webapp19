@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let isLoading = false;
     let hasMore = sentinel.dataset.hasMore === 'true';
 
-    // Build a property card HTML matching views/index.html
     function renderPropertyCard(property) {
         const badgeClass = property.isRented ? 'bg-danger' : 'bg-success';
         const imageTag = property.image
@@ -36,7 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    // Fetch next page from /api/properties keeping active filters (Topic 4.2 - fetch & JSON)
     async function loadMoreProperties() {
         if (isLoading || !hasMore) return;
         isLoading = true;
@@ -57,7 +55,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(data.error || 'An error occurred while loading more properties.');
             }
 
-            // Insert new cards at the end of the grid without reloading
             data.properties.forEach((property) => {
                 container.insertAdjacentHTML('beforeend', renderPropertyCard(property));
             });
@@ -73,7 +70,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Trigger load when user scrolls near the bottom of the page
     window.addEventListener('scroll', () => {
         if (window.innerHeight + window.scrollY >= document.documentElement.offsetHeight - 200) {
             loadMoreProperties();

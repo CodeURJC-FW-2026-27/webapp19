@@ -7,14 +7,12 @@ import { properties } from './db.js';
 
 const router = express.Router();
 
-// Uploaded images are saved in uploads/ keeping their extension
 const storage = multer.diskStorage({
     destination: 'uploads/',
     filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname))
 });
 const upload = multer({ storage });
 
-// True when the client (fetch) asks for JSON instead of an HTML page
 function wantsJson(req) {
     return req.accepts(['html', 'json']) === 'json';
 }
@@ -41,7 +39,6 @@ async function deleteImage(filename) {
     return fs.rm(path.join('uploads', path.basename(filename)), { force: true });
 }
 
-// Returns the property fields from the form, ready to be saved
 function getPropertyData(body) {
     return {
         title: body.title.trim(),
@@ -54,8 +51,6 @@ function getPropertyData(body) {
         description: body.description.trim()
     };
 }
-
-// Validation functions: they return an error message or null if everything is correct
 
 async function validateProperty(body, file, property) {
     const { title, location, bedrooms, area, price, status, category, description } = body;
@@ -72,7 +67,6 @@ async function validateProperty(body, file, property) {
         return 'The property title must start with an uppercase letter.';
     }
 
-    // When editing, the property can keep its own title
     const sameTitle = await properties.findOne({
         title: title.trim(),
         _id: { $ne: property ? property._id : null }
@@ -103,7 +97,6 @@ async function validateProperty(body, file, property) {
     if (file && !file.mimetype.startsWith('image/')) {
         return 'The uploaded file must be an image.';
     }
-    // The image is required when creating, but optional when editing
     if (!property && !file) {
         return 'A property image is required.';
     }
@@ -129,7 +122,6 @@ function validateReview(body, property, reviewId) {
         return 'The review text must be between 5 and 500 characters.';
     }
 
-    // An author can only review a property once (the review being edited does not count)
     const repeated = property.reviews.some(review =>
         review._id.toString() !== reviewId &&
         review.author.toLowerCase() === author.trim().toLowerCase()
@@ -140,11 +132,6 @@ function validateReview(body, property, reviewId) {
     return null;
 }
 
-// ============================================================================
-// MAIN PAGE (listing, pagination, search and category filter)
-// ============================================================================
-
-// Shared query helper for the main page and the AJAX properties endpoint
 async function getPropertiesPage(queryParams) {
     const perPage = 6;
     const page = Math.max(1, parseInt(queryParams.page) || 1);
@@ -199,7 +186,6 @@ router.get('/', async (req, res) => {
     }
 });
 
-// JSON endpoint for AJAX infinite scroll pagination
 router.get('/api/properties', async (req, res) => {
     try {
         const { propertyList, page, hasNextPage } = await getPropertiesPage(req.query);
@@ -215,10 +201,6 @@ router.get('/api/properties', async (req, res) => {
     }
 });
 
-// ============================================================================
-// PROPERTIES (create, detail, edit and delete)
-// ============================================================================
-//Check wether a property title is already in use (AJAX validation)
 router.get('/api/properties/check-title', async (req, res) => {
     try {
         const title = (req.query.title || '').trim();
@@ -287,7 +269,6 @@ router.get('/property/:id', async (req, res) => {
             return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
         }
 
-        // Each review gets a list of 5 stars (filled or empty) for Mustache
         for (const review of property.reviews) {
             review.stars = [];
             for (let i = 1; i <= 5; i++) {
@@ -311,7 +292,6 @@ router.get('/property/:id/edit', async (req, res) => {
             return renderError(res, 404, 'Property not found.', '/', 'Back to Home');
         }
 
-        // The same form as new_property is used, with the current data
         res.render('new_property', {
             isEdit: true,
             hasImage: Boolean(property.image),
@@ -357,7 +337,6 @@ router.post('/property/:id/edit', upload.single('image'), async (req, res) => {
 
         await properties.updateOne({ _id: property._id }, { $set: newData });
 
-        // Delete the old image from uploads / if replaced or removed
         if ((req.file || shouldRemoveImage) && property.image) {
             await deleteImage(property.image);
         }
@@ -396,10 +375,6 @@ router.post('/property/:id/delete', async (req, res) => {
         res.status(500).json({ success: false, message: 'An error occurred while deleting the property.' });
     }
 });
-
-// ============================================================================
-// REVIEWS (create, edit and delete)
-// ============================================================================
 
 router.post('/property/:id/review', async (req, res) => {
     try {

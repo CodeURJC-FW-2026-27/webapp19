@@ -1,4 +1,3 @@
-// Shared Bootstrap error modal helper used across AJAX operations
 function showErrorModal(message) {
     const modalElement = document.getElementById('errorModal');
     const messageElement = document.getElementById('errorModalMessage');

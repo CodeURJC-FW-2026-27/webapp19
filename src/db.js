@@ -4,7 +4,6 @@ import fs from 'fs';
 const client = new MongoClient('mongodb://127.0.0.1:27017');
 export let properties;
 
-// Copy the images from data/ to uploads/ if they are not there yet
 function copyImages() {
     fs.mkdirSync('uploads', { recursive: true });
     for (const file of fs.readdirSync('data')) {

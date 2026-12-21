@@ -1,20 +1,15 @@
-/* DreamHouse custom styles, loaded after the Bootstrap theme (styles.css) */
-
-/* Same height for all property card images so the grid stays even */
 .card-img-top {
     height: 200px;
     object-fit: cover;
 }
 
 
-/* Crop the standalone property detail image to a consistent landscape frame */
 .property-detail-image {
     aspect-ratio: 16 / 9;
     object-fit: cover;
 }
 
 
-/* Drag & drop zone for property image upload */
 .drop-zone {
     border-style: dashed !important;
     cursor: pointer;
