@@ -97,7 +97,7 @@ async function validateProperty(body, file, property) {
     if (file && !file.mimetype.startsWith('image/')) {
         return 'The uploaded file must be an image.';
     }
-    if (!property && !file) {
+    if (!file && (!property || body.removeImage === 'true')) {
         return 'A property image is required.';
     }
     return null;

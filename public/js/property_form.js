@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (removeImageFlag) {
                 removeImageFlag.value = 'true';
             }
+            fileInput.required = true;
             fileInput.setCustomValidity('');
             fileInput.classList.toggle('is-invalid', !fileInput.checkValidity());
             updateDropZoneBorder();
