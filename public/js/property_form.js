@@ -129,6 +129,43 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Real-time title validation: not empty, starts with uppercase and not already in use
+    function validateTitleFormat() {
+        const value = titleInput.value.trim();
+        let message = '';
+        if (value.length === 0) {
+            message = 'Address is required.';
+        } else if (!/^[A-ZÁÉÍÓÚÜÑ]/.test(value)) {
+            message = 'Address must start with an uppercase letter.';
+        } else if (!isTitleUnique) {
+            message = 'A property with this address already exists.';
+        }
+        if (titleFeedback) {
+            titleFeedback.textContent = message;
+        }
+        titleInput.setCustomValidity(message);
+        titleInput.classList.toggle('is-invalid', message !== '');
+        titleInput.classList.toggle('is-valid', message === '');
+    }
+
+    titleInput.addEventListener('input', () => {
+        clearTimeout(titleCheckTimer);
+        titleCheckTimer = setTimeout(async () => {
+            const title = titleInput.value.trim();
+            isTitleUnique = true;
+            if (title) {
+                try {
+                    const params = new URLSearchParams({ title, excludeId: titleInput.dataset.propertyId || '' });
+                    const response = await fetch(`/api/properties/check-title?${params}`);
+                    isTitleUnique = (await response.json()).available;
+                } catch (err) {
+                    isTitleUnique = true;
+                }
+            }
+            validateTitleFormat();
+        }, 300);
+    });
+
     // Validate all fields before submitting to server
     propertyForm.addEventListener('submit', (event) => {
         propertyForm.classList.add('was-validated');

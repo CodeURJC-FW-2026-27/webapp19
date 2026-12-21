@@ -1,70 +1,85 @@
-async function createReview(event) {
-    event.preventDefault();
-
-    const form = event.currentTarget;
-    const propertyId = form.getAttribute("action").split("/")[2];
-    form.classList.add("was-validated");
-    if (!form.checkValidity()) return false;
-
+function readReviewForm(form) {
     const author = form.elements.author.value.trim();
     const date = form.elements.date.value.trim();
     const rating = form.elements.rating.value;
     const comment = form.elements.comment.value.trim();
+    return { author, date, rating, comment };
+}
 
+async function submitReview(form, url, errorMsg) {
+    const submitButton = form.querySelector('[type="submit"]');
+    toggleButtonSpinner(submitButton, true);
     try {
-        const response = await fetch(`/property/${propertyId}/review`, {
+        const response = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ author, date, rating, comment }),
+            body: JSON.stringify(readReviewForm(form)),
         });
 
         const result = await response.json();
 
         if (response.ok && result.success) {
-            form.reset();
-            form.classList.remove("was-validated");
-            document.getElementById("noReviews")?.remove();
-
-            let stars = "";
-            for (let i = 1; i <= 5; i++) {
-                if (i <= result.review.rating)
-                    stars += `<i class="bi bi-star-fill"></i>`;
-                else
-                    stars += `<i class="bi bi-star"></i>`;
-            }
-
-            const newReview = document.createElement("div");
-            newReview.className = "card mb-3";
-            newReview.id = result.review._id;
-            newReview.innerHTML = `
-                        <div class="card-body p-2 p-md-3">
-                            <div class="d-flex flex-wrap justify-content-start align-items-center mb-2">
-                                <h6 class="fw-bold mb-0"></h6>
-                                <small class="text-warning ms-1">${stars}</small>
-                            </div>
-                            <small class="text-muted text-start d-block mb-0 w-100 mt-1"></small>
-                            <p class="card-text small text-muted"></p>
-                            <div class="d-flex flex-nowrap">
-                                <button type="button" class="btn btn-sm btn-outline-secondary"
-                                    onclick="beginEditReview(event)">Edit</button>
-                                <button type="button" class="btn btn-sm btn-outline-danger ms-1"
-                                    onclick="deleteReview(event)">Delete</button>
-                            </div>
-                        </div>
-          `;
-            newReview.querySelector("h6").textContent = result.review.author;
-            newReview.querySelector("small.text-muted").textContent = result.review.date;
-            newReview.querySelector("p.card-text").textContent = result.review.comment;
-
-            // La reseña aparece justo encima del formulario
-            form.closest(".card.mt-4").insertAdjacentElement("beforebegin", newReview);
-        } else {
-            showErrorModal(result.message || "Error al guardar la reseña.");
+            return result.review;
         }
+        showErrorModal(result.message || errorMsg);
+        toggleButtonSpinner(submitButton, false);
+        return null;
     } catch (error) {
-        console.error("Error al guardar la reseña:", error);
+        console.error(errorMsg, error);
         showErrorModal("No se pudo procesar su solicitud: " + error.message);
+        toggleButtonSpinner(submitButton, false);
+        return null;
     }
+}
+
+async function createReview(event) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const propertyId = reviewForm.getAttribute("action").split("/")[2];
+    form.classList.add("was-validated");
+    if (!form.checkValidity()) return null;
+
+    const review = await submitReview(form, `/property/${propertyId}/review`, "Error al guardar la reseña.");
+    if (!review) return false;
+
+    form.reset();
+    form.classList.remove("was-validated");
+    document.getElementById("noReviews")?.remove();
+
+    let stars = "";
+    for (let i = 1; i <= 5; i++) {
+        if (i <= review.rating)
+            stars += `<i class="bi bi-star-fill"></i>`;
+        else
+            stars += `<i class="bi bi-star"></i>`;
+    }
+
+    const newReview = document.createElement("div");
+    newReview.className = "card mb-3";
+    newReview.id = review._id;
+    newReview.innerHTML = `
+                <div class="card-body p-2 p-md-3">
+                    <div class="d-flex flex-wrap justify-content-start align-items-center mb-2">
+                        <h6 class="fw-bold mb-0"></h6>
+                        <small class="text-warning ms-1">${stars}</small>
+                    </div>
+                    <small class="text-muted text-start d-block mb-0 w-100 mt-1"></small>
+                    <p class="card-text small text-muted"></p>
+                    <div class="d-flex flex-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                            onclick="beginEditReview(event)">Edit</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger ms-1"
+                            onclick="deleteReview(event)">Delete</button>
+                    </div>
+                </div>
+      `;
+    newReview.querySelector("h6").textContent = review.author;
+    newReview.querySelector("small.text-muted").textContent = review.date;
+    newReview.querySelector("p.card-text").textContent = review.comment;
+
+    // La reseña aparece justo encima del formulario
+    form.closest(".card.mt-4").insertAdjacentElement("beforebegin", newReview);
     return false;
 }
 
@@ -143,8 +158,6 @@ function cancelEditReview(event) {
     form.remove();
     body.classList.remove("d-none");
 }
-
-// Envía la edición al servidor y, si va bien, vuelve a mostrar la tarjeta con los datos nuevos
 async function saveEditReview(event) {
     event.preventDefault();
 
@@ -154,41 +167,24 @@ async function saveEditReview(event) {
     form.classList.add("was-validated");
     if (!form.checkValidity()) return false;
 
-    const author = form.elements.author.value.trim();
-    const date = form.elements.date.value.trim();
-    const rating = form.elements.rating.value;
-    const comment = form.elements.comment.value.trim();
+    const review = await submitReview(form, `/property/${propertyId}/review/${reviewId}/edit`, "Error al guardar la edición de la reseña.");
+    if (!review) return false;
 
-    try {
-        const response = await fetch(`/property/${propertyId}/review/${reviewId}/edit`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ author, date, rating, comment }),
-        });
-        const result = await response.json();
-        if (!response.ok || !result.success) {
-            showErrorModal(result.message || "Error al guardar la edición de la reseña.");
-            return false;
-        }
-        const body = document.getElementById(reviewId).querySelector(".card-body.d-none");
-        let stars = "";
-        for (let i = 1; i <= 5; i++) {
-            if (i <= result.review.rating)
-                stars += `<i class="bi bi-star-fill"></i>`;
-            else
-                stars += `<i class="bi bi-star"></i>`;
-        }
-        body.querySelector("h6").textContent = author;
-        body.querySelector(".text-warning").innerHTML = stars;
-        body.querySelector("small.text-muted").textContent = date;
-        body.querySelector("p.card-text").textContent = comment;
-
-        form.remove();
-        body.classList.remove("d-none");
-    } catch (error) {
-        console.error("Error al editar la reseña:", error);
-        showErrorModal("No se pudo procesar su solicitud: " + error.message);
+    const body = document.getElementById(reviewId).querySelector(".card-body.d-none");
+    let stars = "";
+    for (let i = 1; i <= 5; i++) {
+        if (i <= review.rating)
+            stars += `<i class="bi bi-star-fill"></i>`;
+        else
+            stars += `<i class="bi bi-star"></i>`;
     }
+    body.querySelector("h6").textContent = review.author;
+    body.querySelector(".text-warning").innerHTML = stars;
+    body.querySelector("small.text-muted").textContent = review.date;
+    body.querySelector("p.card-text").textContent = review.comment;
+
+    form.remove();
+    body.classList.remove("d-none");
     return false;
 }
 
@@ -198,6 +194,8 @@ async function deleteReview(event) {
     const card = event.currentTarget.closest(".card");
     const reviewId = card.id;
     const propertyId = reviewForm.getAttribute("action").split("/")[2];
+    const deleteButton = event.currentTarget;
+    toggleButtonSpinner(deleteButton, true);
     try {
         const response = await fetch(`/property/${propertyId}/review/${reviewId}/delete`, {
             method: "POST",
@@ -206,13 +204,16 @@ async function deleteReview(event) {
         });
         const result = await response.json();
         if (!response.ok || !result.success) {
+            toggleButtonSpinner(deleteButton, false);
             showErrorModal(result.message || "Error al eliminar la reseña.");
             return false;
         }
         card.remove();
+        toggleButtonSpinner(deleteButton, false);
     } catch (error) {
         console.error("Error al eliminar la reseña:", error);
         showErrorModal("No se pudo procesar su solicitud: " + error.message);
+        toggleButtonSpinner(deleteButton, false);
     }
 }
 const reviewForm = document.querySelector('form[action$="/review"]');
