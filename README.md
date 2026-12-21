@@ -300,6 +300,28 @@ During this phase I was responsible of setting up the common headers and footers
 
 ### Execution Instructions
 
+#### Requirements
+- **Node.js** (v18 or higher) and **npm**
+- **MongoDB** (v6 or higher) running locally on `127.0.0.1:27017`
+
+### Download, Build and Run
+1. Clone the repository and enter the project directory:
+```bash
+git clone [https://github.com/CodeURJC-FW-2026-27/webapp19.git](https://github.com/CodeURJC-FW-2026-27/webapp19.git)
+cd webapp19
+```
+2. Start MongoDB (it must be running at `127.0.0.1:27017`).
+3. Install the dependencies and start the server:
+
+```bash
+npm install
+npm start
+```
+
+4. Open http://localhost:3000 in the browser.
+
+The first time the application starts, it inserts 9 sample properties with their reviews into the `dreamhouse` database and copies the images from `data/` to `uploads/`.
+
 ### File Descriptions
 
 ### Member participation in practice 3
@@ -347,4 +369,26 @@ During this phase I was responsible of setting up the common headers and footers
 - [`views/property_detail.html`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/views/property_detail.html): Replaced the synchronous delete form with the Bootstrap confirmation modal (`#deletePropertyModal`) and linked `property_delete.js`.
 - [`public/js/main.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/main.js): Fixed infinite scroll error handling so failed requests display `showErrorModal` and do not skip pages.
 - [`public/js/app.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/app.js): Removed the Spanish debug log and implemented the shared `showErrorModal` helper used across AJAX operations.
+
+#### Participation of Enrique Aldama Moradillo
+
+**Description of tasks performed:**
+
+- During Practice 3, I set up the shared AJAX helpers and used them to create and edit properties without reloading the page. I added `toggleButtonSpinner`, `sendForm` and `submitFormAsync` in `public/js/async_helpers.js`, created the Bootstrap error modal partial in `views/error_modal.html`, and included both from `views/footer.html`. In `src/router.js`, I added `wantsJson` so `renderError` returns JSON when the client asks for it, and I changed property creation and editing to respond with JSON and a `redirectUrl`. When merging with `main`, I removed `renderConfirmation` and deleted `views/confirmation.html`, so those actions no longer render a confirmation page. In `public/js/property_submit.js` and `views/new_property.html`, I send the property form with `fetch` for both create and edit and redirect to the detail page. I also updated `public/js/property_form.js` so an edited property can be saved without uploading a new image. Finally, in `public/js/review_requests.js`, I sent the review create, edit and delete forms through the same spinner and error modal.
+
+**The 5 most significant commits:**
+
+- [Add shared spinner, error modal and fetch helpers](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/ecad35d96e3627d71525c8284e9be19eafc5dc13): Created `public/js/async_helpers.js` with the shared spinner, error modal, `sendForm` and `submitFormAsync`, and included the error modal from the footer.
+- [Return JSON from the server when creating and editing properties](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/9f2891bdb06f32f8a8669f3183d014b679cf4201): Added `wantsJson` so `renderError` and `renderConfirmation` return JSON when the request comes from `fetch`.
+- [Create properties with AJAX and redirect to the detail page](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/e0f1f1705d548f088e2bb559f1231a43012ff73c): Submitted the creation form with the shared helper and redirected to the property detail page using `redirectUrl`.
+- [Edit properties with AJAX reusing the creation code](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/c22368e0092ee974f97c85d75ac472b60183d201): Loaded `property_submit.js` on the edit form as well, so create and edit share the same AJAX submit.
+- [Use the shared spinner and error modal in the review forms](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/6ba670d20f69cd80e649479172ac7f2fb7d4f6c3): Marked the review create, edit and delete forms with `data-review-form` and sent them through `submitFormAsync`.
+
+**The 5 files I have contributed to the most:**
+
+- [`public/js/async_helpers.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/async_helpers.js): Added the shared `toggleButtonSpinner`, `sendForm` and `submitFormAsync` helpers used to send forms with `fetch`.
+- [`public/js/property_submit.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/property_submit.js): Submits the property form without a reload on create and edit, then redirects to the detail page.
+- [`src/router.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/src/router.js): Added `wantsJson` so AJAX errors return JSON, and made property creation and editing respond with a `redirectUrl` instead of the confirmation page.
+- [`public/js/review_requests.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/review_requests.js): Sent the review forms through the shared spinner and error modal.
+- [`views/error_modal.html`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/views/error_modal.html): Created the Bootstrap modal shown when an AJAX request fails.
 
