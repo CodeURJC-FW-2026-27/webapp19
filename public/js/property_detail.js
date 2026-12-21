@@ -19,6 +19,7 @@ async function submitReview(form, url, errorMsg) {
         const result = await response.json();
 
         if (response.ok && result.success) {
+            toggleButtonSpinner(submitButton, false);
             return result.review;
         }
         showErrorModal(result.message || errorMsg);
