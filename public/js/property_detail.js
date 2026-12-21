@@ -1,14 +1,3 @@
-// Diálogo para errores del servidor
-function showErrorDialog(message) {
-    const dialog = document.createElement("div");
-    dialog.className = "alert alert-danger position-fixed top-0 start-50 translate-middle-x mt-3";
-    dialog.style.zIndex = 1080;
-    dialog.innerHTML = `
-        <p class="mb-2"></p>
-        <button class="btn btn-secondary btn-sm" onclick="this.parentElement.remove()">Cerrar</button>`;
-    dialog.querySelector("p").textContent = message;
-    document.body.appendChild(dialog);
-}
 // Devuelve un objeto { campo: mensaje } con los errores de formato (vacío si todo es correcto)
 function checkReviewErrors({ author, date, rating, comment }) {
     const errors = {};
@@ -94,11 +83,11 @@ async function createReview(event) {
             // La reseña aparece justo encima del formulario
             form.closest(".card.mt-4").insertAdjacentElement("beforebegin", newReview);
         } else {
-            showErrorDialog(result.message || "Error al guardar la reseña.");
+            showErrorModal(result.message || "Error al guardar la reseña.");
         }
     } catch (error) {
         console.error("Error al guardar la reseña:", error);
-        showErrorDialog("No se pudo procesar su solicitud: " + error.message);
+        showErrorModal("No se pudo procesar su solicitud: " + error.message);
     }
     return false;
 }
@@ -205,7 +194,7 @@ async function saveEditReview(event) {
         });
         const result = await response.json();
         if (!response.ok || !result.success) {
-            showErrorDialog(result.message || "Error al guardar la edición de la reseña.");
+            showErrorModal(result.message || "Error al guardar la edición de la reseña.");
             return false;
         }
         const body = document.getElementById(reviewId).querySelector(".card-body.d-none");
@@ -225,7 +214,7 @@ async function saveEditReview(event) {
         body.classList.remove("d-none");
     } catch (error) {
         console.error("Error al editar la reseña:", error);
-        showErrorDialog("No se pudo procesar su solicitud: " + error.message);
+        showErrorModal("No se pudo procesar su solicitud: " + error.message);
     }
     return false;
 }
@@ -244,13 +233,13 @@ async function deleteReview(event) {
         });
         const result = await response.json();
         if (!response.ok || !result.success) {
-            showErrorDialog(result.message || "Error al eliminar la reseña.");
+            showErrorModal(result.message || "Error al eliminar la reseña.");
             return false;
         }
         card.remove();
     } catch (error) {
         console.error("Error al eliminar la reseña:", error);
-        showErrorDialog("No se pudo procesar su solicitud: " + error.message);
+        showErrorModal("No se pudo procesar su solicitud: " + error.message);
     }
 }
 const reviewForm = document.querySelector('form[action$="/review"]');

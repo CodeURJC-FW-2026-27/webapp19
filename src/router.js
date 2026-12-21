@@ -433,30 +433,6 @@ router.post('/property/:id/review', async (req, res) => {
     }
 });
 
-router.get('/property/:id/review/:reviewId/edit', async (req, res) => {
-    try {
-        const property = await findPropertyById(req.params.id);
-        if (!property) {
-            return res.status(404).json({ success: false, message: 'Property not found' });
-        }
-
-        const review = findReview(property, req.params.reviewId);
-        if (!review) {
-            return res.status(404).json({ success: false, message: 'Review not found' });
-        }
-
-        const ratings = [];
-        for (let i = 5; i >= 1; i--) {
-            ratings.push({ value: i, label: i === 1 ? '1 Star' : `${i} Stars`, selected: i === review.rating });
-        }
-        res.render('edit_review', { property, review, ratings });
-    } catch (err) {
-        console.error('Error loading edit review form:', err);
-        renderError(res, 500, 'An error occurred while loading the review edit form',
-            `/property/${req.params.id}`, 'Back to Property');
-    }
-});
-
 router.post('/property/:id/review/:reviewId/edit', async (req, res) => {
     try {
         const property = await findPropertyById(req.params.id);
