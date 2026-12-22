@@ -296,7 +296,7 @@ During this phase I was responsible of setting up the common headers and footers
 * [views/new_property.html](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/new_property.html): Fixed the broken arguments that made it so validation failed
 
 ## PRACTICE 3
-**Demo video:**
+[**Demo video:**](https://youtu.be/nyxmxusv1BE)
 
 ### Execution Instructions
 
@@ -415,4 +415,27 @@ The first time the application starts, it inserts 9 sample properties with their
 - [`src/router.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/src/router.js): Added `wantsJson` so AJAX errors return JSON, and made property creation and editing respond with a `redirectUrl` instead of the confirmation page.
 - [`public/js/review_requests.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/review_requests.js): Sent the review forms through the shared spinner and error modal.
 - [`views/error_modal.html`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/views/error_modal.html): Created the Bootstrap modal shown when an AJAX request fails.
+
+#### Participation of Rodrigo Fernández de Córdoba García
+
+**Description of tasks performed:**
+
+- During this phase of the project, my efforts where focused on changing the functionalities related to creating, editing and deleting reviews to use AJAX and avoid having to refresh the page. I created and edited `public/js/property_detail.js`and made the changes required to `views/new_property.html`.
+Beyond that, I was also in charge of fixing all of the remaining bugs and adding the missing functionality like checking the unique title and adding bootstrap validation in `public/js/property_form.js` and various changes to `psrc/js/router.js`
+
+**The 5 most significant commits:**
+
+- [changed editReview to be asynchronus (cancel button doesnt work yet)](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/6ced000c217efa5b9e6ad55c55ef50fc3d867846): Added `beginEditReview` to insert the edition form into the page, `saveEditReview` to submit and display the edited review asynchronously and `checkReviewErrors` in property_detail.js
+- [added asynchronous creation of reviews with error notifications](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/0f7acb3e55cd6694eb998f21bc39c954cbe0f2a4): Created property_detail.js and added `showErrorDialog` and `createReview` to create and display new reviews instantaneously and changed the review creation router to return JSON instead of redirections 
+- [added cancelEditReview and deleteReview with their functionalities](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/870306bfa243614c1d6f3f23dec12c4c5f455df5): Added `cancelEditReview` and `deleteReview` functions to property_detail.js with the corresponding changes to router.js and property_detail.html
+- [changed property_form.js to validate using bootstrap](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/b080e04cd93ca446e5da9510236394fa47f7c9cf): Changed the property creation form validation in `property_form.js` oto use bootstrap validate and error modals
+- [Eliminated duplicate code, added the remaining spinners and changed property_form to check unique title in real time](https://github.com/CodeURJC-FW-2026-27/webapp19/commit/68ded0d0580256bf733820860eabfc1ca5656e92): combined the duplicate code in property_detail.js into 1 function, added the missing spinners and added the real time validation of the title field in the property creation to check unique tite and that it starts with a capital letter
+
+**The 5 files I have contributed to the most:**
+
+- [`property_detail.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/property_detail.js): Added all of the functions related to review creation, edition and deletion with their validations, error dialogues and error spinners
+- [`property_form.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/public/js/property_form.js): Fixed the remaining errors and missing functionalities like the bootstrap validation, title checking and image removal while editing
+- [`src/router.js`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/src/router.js): changed all of the routers relating to reviews to return json and fixed smaller errors like image removal whil editing a property
+- [`package-lock.json`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/package-lock.json): Downgraded to older plugins to fix vulnerabilities
+- [`views/property_detail.html`](https://github.com/CodeURJC-FW-2026-27/webapp19/blob/main/views/property_detail.html): Changed the necessary code to use frontend validation and functions for everything related to reviews, as well as spinners
 
